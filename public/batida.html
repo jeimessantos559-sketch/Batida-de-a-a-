@@ -215,6 +215,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="card" id="acctc"><h2>Conta</h2><p class="sub" id="acctu" style="margin:0 0 10px"></p>
 <button class="btn ghost" id="acth" type="button" style="width:100%">Usar tema escuro</button>
 <h2 style="margin-top:18px">Trocar senha</h2>
+<label for="acp0">Senha atual</label><input id="acp0" type="password" autocomplete="current-password">
 <label for="acp1">Nova senha (mínimo 4 caracteres)</label><input id="acp1" type="password" autocomplete="new-password">
 <label for="acp2">Repita a nova senha</label><input id="acp2" type="password" autocomplete="new-password">
 <button class="btn" id="acpb" type="button" style="width:100%;margin-top:10px">Salvar nova senha</button><p class="sub" id="acps" aria-live="polite" style="margin:8px 0 0"></p>
@@ -1191,10 +1192,10 @@ if($('#tdclose'))$('#tdclose').onclick=function(){closeOff=0;if(window.__go)wind
 function AUTH(){try{return window.parent&&window.parent!==window?window.parent.batidaAuth:null}catch(e){return null}}
 (function(){var A=AUTH();var u=$('#acctu');if(u)u.textContent=A&&A.user?'Você entrou como '+A.user+'.':'Sem login.';
 if($('#acth'))$('#acth').onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
-if($('#acpb'))$('#acpb').onclick=function(){var a=$('#acp1').value,b=$('#acp2').value,st=$('#acps');if(a.length<4){st.textContent='A senha precisa ter pelo menos 4 caracteres.';return}if(a!==b){st.textContent='As duas senhas não são iguais.';return}
-if(!A||!A.changePassword){st.textContent='Não foi possível trocar a senha agora.';return}st.textContent='Salvando…';A.changePassword(a).then(function(){st.textContent='✔ Senha trocada!';$('#acp1').value='';$('#acp2').value=''},function(e){st.textContent=String(e&&e.message||e)})};
+if($('#acpb'))$('#acpb').onclick=function(){var a=$('#acp1').value,b=$('#acp2').value,o=$('#acp0').value,st=$('#acps');if(!o){st.textContent='Digite a senha atual.';$('#acp0').focus();return}if(a.length<4){st.textContent='A senha precisa ter pelo menos 4 caracteres.';return}if(a!==b){st.textContent='As duas senhas não são iguais.';return}
+if(!A||!A.changePassword){st.textContent='Não foi possível trocar a senha agora.';return}st.textContent='Salvando…';A.changePassword(a,o).then(function(){st.textContent='✔ Senha trocada!';$('#acp0').value='';$('#acp1').value='';$('#acp2').value=''},function(e){st.textContent=String(e&&e.message||e)})};
 if($('#acout'))$('#acout').onclick=function(){if(Date.now()-(window.__ct||0)<700)return;var b=this;if(!b.__arm){b.__arm=true;window.__ct=Date.now();b.textContent='Toque de novo para sair';setTimeout(function(){b.__arm=false;b.textContent='Sair da conta'},3000);return}if(A&&A.signOut)A.signOut()};
-if(!A&&$('#acctc')){['#acpb','#acout','#acp1','#acp2'].forEach(function(id){var e=$(id);if(e)e.disabled=true})}})();
+if(!A&&$('#acctc')){['#acpb','#acout','#acp0','#acp1','#acp2'].forEach(function(id){var e=$(id);if(e)e.disabled=true})}})();
 function renderExtra(){try{renderToday();renderInv();renderClose();renderLink();renderRank();if($('#bklist')&&!bkQ)renderBulk();renderReport();fillFlPrice();if($('#shopq')&&!$('#shopq').children.length)renderShopIn();else renderShop()}catch(e){console.error(e)}}
 window.__renderExtra=renderExtra;
 

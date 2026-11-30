@@ -24,6 +24,10 @@ const DOMAIN = "batida-acai.app";
 const PAD = "#batida";
 const toEmail = (u: string) => `${u.trim().toLowerCase().replace(/@.*$/, "")}@${DOMAIN}`;
 const toPass = (p: string) => `${p}${PAD}`;
+// O sistema de contas pede a senha atual junto com a nova (configuração de segurança).
+type UpdateArgs = Parameters<typeof supabase.auth.updateUser>[0];
+const newPass = (p: string, old: string) =>
+  ({ password: toPass(p), current_password: toPass(old), data: { must_change: false } }) as unknown as UpdateArgs;
 
 const COLORS: Record<Theme, { bg: string; card: string; ink: string; mute: string; line: string; brand: string; brandInk: string }> = {
   light: { bg: "#faf7ff", card: "#ffffff", ink: "#1b0b33", mute: "#675a80", line: "#e3d8f4", brand: "#5b1a8c", brandInk: "#ffffff" },
@@ -43,6 +47,7 @@ function msgOf(e: unknown): string {
   if (/invalid login|invalid credentials/i.test(m)) return "Usuário ou senha incorretos.";
   if (/fetch|network|failed|offline/i.test(m)) return "Sem internet. Conecte para entrar.";
   if (/same.*password|different from the old/i.test(m)) return "A nova senha precisa ser diferente da atual.";
+  if (/current password/i.test(m)) return "Senha atual incorreta.";
   if (/weak|pwned|leaked/i.test(m)) return "Essa senha é muito fácil. Escolha outra.";
   return m || "Não foi possível continuar. Tente de novo.";
 }
@@ -89,8 +94,8 @@ function Index() {
     w.batidaDb = makeBatidaDb(supabase);
     w.batidaAuth = {
       user,
-      changePassword: async (p: string) => {
-        const { error } = await supabase.auth.updateUser({ password: toPass(p), data: { must_change: false } });
+      changePassword: async (p: string, old: string) => {
+        const { error } = await supabase.auth.updateUser(newPass(p, old));
         if (error) throw new Error(msgOf(error));
       },
       signOut: async () => {
@@ -331,7 +336,7 @@ function FirstPassword({ theme, user }: { theme: Theme; user: string }) {
     }
     setBusy(true);
     setError("");
-    const { error: er } = await supabase.auth.updateUser({ password: toPass(a), data: { must_change: false } });
+    const { error: er } = await supabase.auth.updateUser(newPass(a, "1234"));
     setBusy(false);
     if (er) setError(msgOf(er));
     else await supabase.auth.refreshSession();
