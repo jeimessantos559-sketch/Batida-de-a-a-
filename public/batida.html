@@ -134,6 +134,19 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <label id="stfl" style="margin-top:12px">Sabor da produção</label><div class="fl" id="stseg" role="radiogroup" aria-labelledby="stfl"></div>
 <div class="row" style="margin-top:10px;align-items:center"><input id="stq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas" style="flex:.6"><button class="btn small" id="stadd" style="flex:1">+ Produzi</button><button class="btn ghost small" id="stset" style="flex:1">Corrigir</button></div>
 </div>
+<div class="card" aria-live="polite"><h2>Estoque em casa (freezer)</h2>
+<div class="sum">
+<div><small>No freezer</small><b id="fz1">0</b></div>
+<div><small>Pedidos amanhã</small><b id="fz2">0</b></div>
+<div><small>Falta fazer</small><b id="fz3">0</b></div>
+</div>
+<div class="stf" id="fzf"></div>
+<p class="sub" id="fzw" style="margin:8px 0 0"></p>
+<label id="fzfl" style="margin-top:12px">Sabor</label><div class="fl" id="fzseg" role="radiogroup" aria-labelledby="fzfl"></div>
+<div class="row" style="margin-top:10px;align-items:center"><input id="fzq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas no freezer" style="flex:.6"><button class="btn small" id="fzadd" style="flex:1">+ Guardei</button><button class="btn ghost small" id="fzset" style="flex:1">Corrigir</button></div>
+<div class="row" style="margin-top:8px"><button class="btn ghost small" id="fztake" style="flex:1">Levei para vender</button><button class="btn ghost small" id="fzback" style="flex:1">Sobra voltou</button></div>
+<p class="sub" style="margin:8px 0 0">"+ Guardei": fez e colocou no freezer (desconta os ingredientes). "Levei para vender": tira do freezer e soma na Produção de hoje. "Sobra voltou": tira da Produção de hoje e devolve ao freezer.</p>
+</div>
 <div class="tabs" role="tablist">
 <button role="tab" id="t1" aria-selected="true">Clientes</button>
 <button role="tab" id="t3" aria-selected="false">Pedidos</button>
@@ -484,9 +497,9 @@ $('#stw').textContent=dt?(fr>=0?dt+(dt===1?' garrafa reservada':' garrafas reser
 var sf=$('#stf');sf.textContent='';if(fls().length>1||pr>0){fls().forEach(function(f){var p1=prodToday(f.id),s1=soldToday(f.id),d1=dueToday(f.id);if(!p1&&!s1&&!d1&&fls().length>1&&pr>0)return;var rw=el('div','');rw.appendChild(el('b','',f.name));var lf=p1-s1-d1;rw.appendChild(el('span',lf<0?'bad':'',p1+' feitas · '+s1+' vendidas'+(d1?' · '+d1+' reserv.':'')+' · sobram '+Math.max(0,p1-s1)));sf.appendChild(rw)})}
 if(!stFl||!fls().some(function(f){return f.id===stFl}))stFl=(fls()[0]||{}).id;segFl($('#stseg'),stFl,function(id){stFl=id;renderStock()});
 var tm=sod(Date.now())+864e5,tq=0,later=0,tqf={};orders.forEach(function(o){if(o.status==='done')return;var d=sod(o.delivery||0);if(d>=tm&&d<tm+864e5){tq+=num(o.qty);var nf=flName(flOf(o));tqf[nf]=(tqf[nf]||0)+num(o.qty)}else if(d>=tm+864e5)later+=num(o.qty)});
-$('#stn').textContent=tq?'Amanhã ('+fd(tm)+'): '+tq+(tq===1?' garrafa':' garrafas')+' em pedidos para produzir'+(fls().length>1?' ('+Object.keys(tqf).map(function(k){return tqf[k]+' '+k}).join(', ')+')':'')+'.'+(later?' Depois disso: '+later+'.':''):later?'Próximos pedidos: '+later+(later===1?' garrafa':' garrafas')+'.':''}
+$('#stn').textContent=tq?'Amanhã ('+fd(tm)+'): '+tq+(tq===1?' garrafa':' garrafas')+' em pedidos para produzir'+(fls().length>1?' ('+Object.keys(tqf).map(function(k){return tqf[k]+' '+k}).join(', ')+')':'')+'.'+(later?' Depois disso: '+later+'.':''):later?'Próximos pedidos: '+later+(later===1?' garrafa':' garrafas')+'.':'';renderFrz()}
 var stFl=null;
-function setProd(v,fid){var fk=fid||stFl||(fls()[0]||{}).id,dlt=Math.max(0,Math.round(v))-prodToday(fk);if(dlt)invUse(dlt);if(sod(P.prodDay||0)!==sod(Date.now())){P.prodBy={}}P.prodDay=sod(Date.now());P.prodBy=Object.assign({},P.prodBy);P.prodBy[fid||stFl||(fls()[0]||{}).id]=Math.max(0,Math.round(v));P.prod=prodToday();saveNow();renderStock();showTotal();oTotal()}
+function setProd(v,fid,noInv){var fk=fid||stFl||(fls()[0]||{}).id,dlt=Math.max(0,Math.round(v))-prodToday(fk);if(dlt&&!noInv)invUse(dlt);if(sod(P.prodDay||0)!==sod(Date.now())){P.prodBy={}}P.prodDay=sod(Date.now());P.prodBy=Object.assign({},P.prodBy);P.prodBy[fid||stFl||(fls()[0]||{}).id]=Math.max(0,Math.round(v));P.prod=prodToday();saveNow();renderStock();showTotal();oTotal()}
 function renderSummary(){
 var g=0,tot=0,lu=0,lr=0,pix=0,card=0,pd=0,np=0,byF={};
 sales.forEach(function(s){
@@ -961,6 +974,19 @@ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=na
 fillMonths();
 $('#stadd').onclick=function(){var q=Math.round(num($('#stq').value));if(!q){$('#stq').focus();return}setProd(prodToday(stFl)+q,stFl);$('#stq').value=''};
 $('#stset').onclick=function(){var v=$('#stq').value.trim();if(v===''){$('#stq').focus();$('#stw').textContent='Digite quantas garrafas desse sabor você produziu hoje no total e toque em "Corrigir".';return}setProd(parseInt(v,10)||0,stFl);$('#stq').value=''};
+var fzFl=null;
+function frz(fid){var z=P.frz||{};if(fid)return Math.max(0,Number(z[fid])||0);return Object.keys(z).reduce(function(t,k){return t+Math.max(0,Number(z[k])||0)},0)}
+function setFrz(v,fid){P.frz=Object.assign({},P.frz||{});P.frz[fid]=Math.max(0,Math.round(v));saveNow();renderStock()}
+function renderFrz(){if(!$('#fz1'))return;var tm=sod(Date.now())+864e5,need={};orders.forEach(function(o){if(o.status==='done')return;var d=sod(o.delivery||0);if(d>=tm&&d<tm+864e5){var k=flOf(o);need[k]=(need[k]||0)+num(o.qty)}});
+var tn=0,miss=0,box=$('#fzf');box.textContent='';fls().forEach(function(f){var q=frz(f.id),n=need[f.id]||0;tn+=n;var m=Math.max(0,n-q);miss+=m;if(!q&&!n)return;var rw=el('div','');rw.appendChild(el('b','',f.name));rw.appendChild(el('span',m?'bad':'',q+' no freezer'+(n?' · amanhã '+n+(m?' · falta '+m:' ✓'):'')));box.appendChild(rw)});
+$('#fz1').textContent=String(frz());$('#fz2').textContent=String(tn);$('#fz3').textContent=String(miss);$('#fz3').className=miss?'bad':tn?'good':'';
+$('#fzw').textContent=frz()||tn?(miss?'Para os pedidos de amanhã ('+fd(tm)+') ainda falta fazer '+plural(miss,'garrafa','garrafas')+'.':tn?'O freezer já cobre os pedidos de amanhã.':''):'Digite quantas garrafas você tem no freezer, escolha o sabor e toque em "Corrigir".';
+if(!fzFl||!fls().some(function(f){return f.id===fzFl}))fzFl=(fls()[0]||{}).id;segFl($('#fzseg'),fzFl,function(id){fzFl=id;renderFrz()},true)}
+function fzQty(){var q=Math.round(num($('#fzq').value));if(!q){$('#fzq').focus();return 0}return q}
+$('#fzadd').onclick=function(){var q=fzQty();if(!q)return;invUse(q);setFrz(frz(fzFl)+q,fzFl);$('#fzq').value=''};
+$('#fzset').onclick=function(){var v=$('#fzq').value.trim();if(v===''){$('#fzq').focus();$('#fzw').textContent='Digite quantas garrafas desse sabor tem no freezer agora e toque em "Corrigir".';return}setFrz(parseInt(v,10)||0,fzFl);$('#fzq').value=''};
+$('#fztake').onclick=function(){var q=fzQty();if(!q)return;var h=frz(fzFl);if(q>h){$('#fzw').textContent='No freezer só tem '+plural(h,'garrafa','garrafas')+' de '+flName(fzFl)+'.';return}P.frz=Object.assign({},P.frz||{});P.frz[fzFl]=h-q;setProd(prodToday(fzFl)+q,fzFl,true);$('#fzq').value=''};
+$('#fzback').onclick=function(){var q=fzQty();if(!q)return;var lf=prodToday(fzFl)-soldToday(fzFl);if(q>lf){$('#fzw').textContent='Da produção de hoje de '+flName(fzFl)+' sobraram só '+plural(Math.max(0,lf),'garrafa','garrafas')+'.';return}P.frz=Object.assign({},P.frz||{});P.frz[fzFl]=frz(fzFl)+q;setProd(prodToday(fzFl)-q,fzFl,true);$('#fzq').value=''};
 var nfl=null,onfl=null,ofq={};
 function renderOfQty(){var box=$('#ofseg');if(!box)return;box.textContent='';var ids=fls().map(function(f){return f.id});
 Object.keys(ofq).forEach(function(k){if(ids.indexOf(k)<0)delete ofq[k]});
