@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faça seu pedido · Batida de Açaí</title>
+<style>
+:root{--bg:#140826;--card:#21113c;--ink:#f4edff;--mute:#bdaedb;--line:#3b2662;--brand:#b794ff;--brand-ink:#140826;--accent:#ffc72c;--good:#4ade80;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;padding:10px 0 18px}
+header .logo{width:64px;height:64px;border-radius:18px;background:var(--brand);color:var(--brand-ink);display:inline-grid;place-items:center;font-size:30px;font-weight:900}
+h1{font-size:26px;margin:12px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px}
+h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+label:first-child{margin-top:0}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+.fq{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.fq:first-of-type{border-top:0}
+.fq .n{flex:1;min-width:0}.fq .n b{display:block}.fq .n span{color:var(--mute);font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.qty b{min-width:26px;text-align:center;font-size:18px}
+.fq.on .n b{color:var(--brand)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:96px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:8px}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;margin:4px 0 14px}
+.tot b{font-size:24px}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--accent);color:#1b0b33;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700;margin-top:10px}
+.err{color:var(--bad);font-weight:700;margin:10px 0 0;min-height:1em}
+.ok{text-align:center}
+.ok .big{font-size:54px}
+.pix{word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:13px;margin:10px 0;text-align:left}
+.load{text-align:center;color:var(--mute);padding:40px 0}
+small.hint{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo" aria-hidden="true">🍇</div><h1>Batida de Açaí</h1><p class="sub">Escolha seus sabores e faça seu pedido</p></header>
+<div id="app"><p class="load">Carregando o cardápio…</p></div>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function brl(v){return 'R$ '+(Math.round(v*100)/100).toFixed(2).replace('.',',')}
+function iso(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fd(isoS){var a=isoS.split('-');return a[2]+'/'+a[1]}
+var PIX='00020126580014BR.GOV.BCB.PIX0136e68fd6d7-5b1d-48dc-8529-7dbc648ee4ac520400005303986540515.005802BR5925Jeimes Andrei Barbosa dos6009SAO PAULO62140510AzUOIc6jSw63047121';
+var PIX30='00020126580014BR.GOV.BCB.PIX0136e68fd6d7-5b1d-48dc-8529-7dbc648ee4ac520400005303986540530.005802BR5925Jeimes Andrei Barbosa dos6009SAO PAULO62140510fh46Oqkypr6304CE38';
+function pixCrc(s){var c=0xFFFF;for(var i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return ('000'+c.toString(16).toUpperCase()).slice(-4)}
+function pixF(id,v){return id+('0'+v.length).slice(-2)+v}
+function pixMake(v,tx){var p=pixF('00','01')+pixF('26',pixF('00','BR.GOV.BCB.PIX')+pixF('01','e68fd6d7-5b1d-48dc-8529-7dbc648ee4ac'))+pixF('52','0000')+pixF('53','986')+pixF('54',(Math.round(v*100)/100).toFixed(2))+pixF('58','BR')+pixF('59','Jeimes Andrei Barbosa dos')+pixF('60','SAO PAULO')+pixF('62',pixF('05',tx||'***'))+'6304';return p+pixCrc(p)}
+function pixFor(v){var c=Math.round(Number(v)*100);if(c===1500)return PIX;if(c===3000)return PIX30;return c>0?pixMake(c/100):PIX}
+
+var API=null;try{API=window.parent&&window.parent!==window?window.parent.batidaPublic:null}catch(e){}
+var M=null,Q={},pay='pix',dsel='t',busy=false;
+function price(f){var p=pay==='cartao'?(f.card||M.card):(f.pix||M.pix);return Number(p)||0}
+function total(){return M.flavors.reduce(function(t,f){return t+(Q[f.id]||0)*price(f)},0)}
+function bottles(){return Object.keys(Q).reduce(function(t,k){return t+(Q[k]||0)},0)}
+function dateIso(){var t=new Date();t.setHours(12,0,0,0);if(dsel==='t')return iso(t);if(dsel==='a'){t.setDate(t.getDate()+1);return iso(t)}return $('#dcus').value}
+function render(){var app=$('#app');app.textContent='';
+var c1=el('div','card');c1.appendChild(el('h2','','1. Sabores'));
+M.flavors.forEach(function(f){var n=Q[f.id]||0;var r=el('div','fq'+(n?' on':''));var nm=el('div','n');nm.appendChild(el('b','',f.name.trim()));nm.appendChild(el('span','',brl(price(f))+' a garrafa'));r.appendChild(nm);
+var q=el('div','qty');var m=el('button','','−');m.type='button';m.setAttribute('aria-label','Menos '+f.name);var v=el('b','',String(n));var p=el('button','','+');p.type='button';p.setAttribute('aria-label','Mais '+f.name);
+m.onclick=function(){Q[f.id]=Math.max(0,(Q[f.id]||0)-1);render()};p.onclick=function(){Q[f.id]=Math.min(20,(Q[f.id]||0)+1);render()};q.appendChild(m);q.appendChild(v);q.appendChild(p);r.appendChild(q);c1.appendChild(r)});
+app.appendChild(c1);
+var c2=el('div','card');c2.appendChild(el('h2','','2. Seus dados'));
+c2.appendChild(el('label','','Seu nome'));var inN=el('input');inN.id='nome';inN.autocomplete='name';inN.value=sv.nome||'';c2.appendChild(inN);
+c2.appendChild(el('label','','Seu WhatsApp (com DDD)'));var inP=el('input');inP.id='fone';inP.inputMode='tel';inP.autocomplete='tel';inP.placeholder='(11) 90000-0000';inP.value=sv.fone||'';c2.appendChild(inP);
+c2.appendChild(el('label','','Endereço de entrega'));var inA=el('input');inA.id='end';inA.autocomplete='street-address';inA.placeholder='Rua, número, bairro';inA.value=sv.end||'';c2.appendChild(inA);
+[inN,inP,inA].forEach(function(i){i.oninput=function(){sv[i.id]=i.value}});
+app.appendChild(c2);
+var c3=el('div','card');c3.appendChild(el('h2','','3. Entrega e pagamento'));
+c3.appendChild(el('label','','Quando você quer receber?'));var sd=el('div','seg');[['t','Hoje'],['a','Amanhã'],['o','Outro dia']].forEach(function(x){var b=el('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',dsel===x[0]);b.onclick=function(){dsel=x[0];render()};sd.appendChild(b)});c3.appendChild(sd);
+var dc=el('input');dc.type='date';dc.id='dcus';dc.style.marginTop='8px';var mn=new Date();dc.min=iso(mn);var mx=new Date();mx.setDate(mx.getDate()+30);dc.max=iso(mx);dc.value=sv.dcus||iso(new Date(Date.now()+2*864e5));dc.hidden=dsel!=='o';dc.oninput=function(){sv.dcus=dc.value};c3.appendChild(dc);
+c3.appendChild(el('label','','Como você vai pagar?'));var sp=el('div','seg');[['pix','Pix'],['cartao','Cartão']].forEach(function(x){var b=el('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',pay===x[0]);b.onclick=function(){pay=x[0];render()};sp.appendChild(b)});c3.appendChild(sp);
+if(pay==='cartao')c3.appendChild(el('small','hint','No cartão, o pagamento é na entrega.'));
+c3.appendChild(el('label','','Observação (opcional)'));var no=el('textarea');no.id='obs';no.rows=2;no.placeholder='Horário, ponto de referência…';no.value=sv.obs||'';no.oninput=function(){sv.obs=no.value};c3.appendChild(no);
+app.appendChild(c3);
+var c4=el('div','card');var tt=el('div','tot');var bq=bottles();tt.appendChild(el('span','',bq?bq+(bq===1?' garrafa':' garrafas'):'Nenhum sabor escolhido'));tt.appendChild(el('b','',brl(total())));c4.appendChild(tt);
+var go=el('button','btn','Fazer pedido');go.type='button';go.disabled=busy;go.onclick=send;c4.appendChild(go);var er=el('p','err');er.id='err';er.setAttribute('role','alert');c4.appendChild(er);app.appendChild(c4)}
+var sv={};
+function send(){var er=$('#err');er.textContent='';var n=(sv.nome||'').trim(),p=(sv.fone||'').replace(/\D/g,'');
+if(!bottles()){er.textContent='Escolha pelo menos 1 garrafa (toque no +).';return}
+if(n.length<2){er.textContent='Digite seu nome.';$('#nome').focus();return}
+if(p.length<10){er.textContent='Digite seu WhatsApp com DDD.';$('#fone').focus();return}
+var d=dateIso();if(!d){er.textContent='Escolha a data de entrega.';return}
+var items=M.flavors.filter(function(f){return Q[f.id]>0}).map(function(f){return {fl:f.id,qty:Q[f.id]}});var tot=total(),sum=M.flavors.filter(function(f){return Q[f.id]>0}).map(function(f){return Q[f.id]+' '+f.name.trim()});
+busy=true;render();
+API.place({p_name:n,p_phone:p,p_items:items,p_delivery:d,p_method:pay,p_addr:(sv.end||'').trim(),p_note:(sv.obs||'').trim()}).then(function(){
+try{localStorage.setItem('batida-cliente',JSON.stringify({nome:sv.nome,fone:sv.fone,end:sv.end}))}catch(e){}
+var app=$('#app');app.textContent='';var c=el('div','card ok');c.appendChild(el('div','big','✅'));c.appendChild(el('h2','','Pedido recebido!'));
+c.appendChild(el('p','',sum.join(' · ')+' para '+(dsel==='t'?'hoje':dsel==='a'?'amanhã':fd(d))+'. Total: '+brl(tot)+(pay==='cartao'?' (cartão, na entrega)':' (Pix)')+'.'));
+c.appendChild(el('p','sub','O Jeimes vai confirmar pelo WhatsApp. Obrigado pela preferência!'));
+if(pay==='pix'){c.appendChild(el('h2','','Se quiser, já pode pagar pelo Pix'));var code=pixMake(tot);var pc=el('div','pix',code);c.appendChild(pc);var cp=el('button','btn','Copiar código Pix');cp.type='button';
+cp.onclick=function(){var ok=function(){cp.textContent='Copiado! Cole no app do seu banco';};if(navigator.clipboard)navigator.clipboard.writeText(code).then(ok,function(){var r=document.createRange();r.selectNodeContents(pc);var s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='Segure no código para copiar'});else{var r=document.createRange();r.selectNodeContents(pc);var s=getSelection();s.removeAllRanges();s.addRange(r)}};c.appendChild(cp)}
+var nv=el('button','btn ghost','Fazer outro pedido');nv.type='button';nv.onclick=function(){Q={};busy=false;render();scrollTo(0,0)};c.appendChild(nv);app.appendChild(c);scrollTo(0,0)
+},function(e){busy=false;render();$('#err').textContent=String(e&&e.message||e).replace(/^Error:\s*/,'')||'Não foi possível enviar. Tente de novo.'})}
+function start(){try{sv=JSON.parse(localStorage.getItem('batida-cliente')||'{}')||{}}catch(e){sv={}}
+if(!API){$('#app').innerHTML='';$('#app').appendChild(el('p','load','Abra pelo link de pedidos.'));return}
+API.menu().then(function(m){M=m||{flavors:[]};M.flavors=(M.flavors||[]).filter(function(f){return (f.name||'').trim()});if(!M.flavors.length){$('#app').textContent='';$('#app').appendChild(el('p','load','Nenhum sabor disponível agora. Volte mais tarde!'));return}render()},
+function(){$('#app').textContent='';$('#app').appendChild(el('p','load','Não foi possível carregar o cardápio. Verifique sua internet e tente de novo.'))})}
+start();
+})();
+</script>
+</body>
+</html>

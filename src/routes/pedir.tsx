@@ -1,0 +1,49 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+// Página pública de pedidos: o cliente escolhe os sabores e o pedido cai na aba Pedidos do app.
+// Só usa duas funções seguras do banco: public_menu (sabores e preços) e place_order (cria o pedido).
+export const Route = createFileRoute("/pedir")({
+  head: () => ({
+    meta: [
+      { title: "Faça seu pedido · Batida de Açaí" },
+      { name: "description", content: "Escolha seus sabores de batida de açaí e faça seu pedido" },
+      { name: "theme-color", content: "#140826" },
+    ],
+  }),
+  component: Pedir,
+});
+
+type RpcResult = { data: unknown; error: { message: string } | null };
+type Rpc = (fn: string, args?: Record<string, unknown>) => PromiseLike<RpcResult>;
+
+function Pedir() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const rpc = (supabase as unknown as { rpc: Rpc }).rpc.bind(supabase);
+    const call = async (fn: string, args?: Record<string, unknown>) => {
+      const r = await rpc(fn, args);
+      if (r.error) throw new Error(r.error.message);
+      return r.data;
+    };
+    (window as unknown as { batidaPublic: unknown }).batidaPublic = {
+      menu: () => call("public_menu"),
+      place: (args: Record<string, unknown>) => call("place_order", args),
+    };
+    setReady(true);
+  }, []);
+
+  return (
+    <main style={{ position: "fixed", inset: 0, background: "#140826" }}>
+      {ready && (
+        <iframe
+          src="/pedir.html"
+          title="Faça seu pedido"
+          style={{ border: 0, width: "100%", height: "100%", display: "block" }}
+        />
+      )}
+    </main>
+  );
+}
