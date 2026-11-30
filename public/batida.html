@@ -594,7 +594,7 @@ showTotal();
 $('#cn').onchange=function(){var k=this.value.trim().toLowerCase();var c=clients.filter(function(x){return (x.name||'').trim().toLowerCase()===k})[0];if(c&&c.phone&&!$('#cp').value)$('#cp').value=c.phone};
 function itemLines(items){var L=items.slice().sort(function(a,b){return (a.d||0)-(b.d||0)}),days={};L.forEach(function(x){days[sod(x.d||Date.now())]=1});var multi=Object.keys(days).length>1;
 return (multi?'\n\nResumo das compras:':'\n\nResumo do pedido:')+L.map(function(x){return '\n- '+x.q+' '+x.n+(x.d?' - '+fd(x.d):'')}).join('')}
-function thanksMsg(nm,items,o){o=o||{};var fa=[];items.forEach(function(x){var n=String(x.n).toLowerCase();if(fa.indexOf(n)<0)fa.push(n)});var fj=fa.length>1?fa.slice(0,-1).join(', ')+' e '+fa[fa.length-1]:(fa[0]||'açaí');
+function thanksMsg(nm,items,o){o=o||{};items=items.slice().sort(function(a,b){return (a.d||0)-(b.d||0)});var fa=[];items.forEach(function(x){var n=String(x.n).toLowerCase();if(fa.indexOf(n)<0)fa.push(n)});var fj=fa.length>1?fa.slice(0,-1).join(', ')+' e '+fa[fa.length-1]:(fa[0]||'açaí');
 var t='Olá'+(nm?', '+nm:'')+'! Muito obrigado pela preferência! '+(fa.length>1?'Suas batidas de '+fj+' são feitas':'Sua batida de '+fj+' é feita')+' com muito carinho.';
 t+=itemLines(items);var due=Math.round(items.reduce(function(a,x){return a+x.v},0)*100)/100;
 if(o.paid)return t+'\n\nPagamento recebido. Obrigado!';
