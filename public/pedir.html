@@ -2,14 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("batida-pedir-theme")==="dark"?"dark":"light")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Faça seu pedido · Batida de Açaí</title>
 <style>
-:root{--bg:#140826;--card:#21113c;--ink:#f4edff;--mute:#bdaedb;--line:#3b2662;--brand:#b794ff;--brand-ink:#140826;--accent:#ffc72c;--good:#4ade80;--bad:#ff8a80;color-scheme:dark}
+:root{--bg:#faf7ff;--card:#fff;--ink:#1b0b33;--mute:#675a80;--line:#e3d8f4;--brand:#5b1a8c;--brand-ink:#fff;--accent:#ffc72c;--good:#0f7b3c;--bad:#b3261e;color-scheme:light}
+:root[data-theme="dark"]{--bg:#140826;--card:#21113c;--ink:#f4edff;--mute:#bdaedb;--line:#3b2662;--brand:#b794ff;--brand-ink:#140826;--good:#4ade80;--bad:#ff8a80;color-scheme:dark}
+.thb{position:absolute;right:16px;top:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:42px;height:42px;font-size:19px;cursor:pointer}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
-header{text-align:center;padding:10px 0 18px}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px;position:relative}
+header{text-align:center;padding:10px 0 18px;position:relative}
 header .logo{width:64px;height:64px;border-radius:18px;background:var(--brand);color:var(--brand-ink);display:inline-grid;place-items:center;font-size:30px;font-weight:900}
 h1{font-size:26px;margin:12px 0 4px}
 .sub{color:var(--mute);font-size:14px;margin:0}
@@ -44,7 +47,7 @@ small.hint{display:block;color:var(--mute);font-size:13px;margin-top:6px}
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo" aria-hidden="true">🍇</div><h1>Batida de Açaí</h1><p class="sub">Escolha seus sabores e faça seu pedido</p></header>
+<header><button type="button" class="thb" id="thb" aria-label="Trocar tema claro ou escuro"></button><div class="logo" aria-hidden="true">🍇</div><h1>Batida de Açaí</h1><p class="sub">Escolha seus sabores e faça seu pedido</p></header>
 <div id="app"><p class="load">Carregando o cardápio…</p></div>
 </div>
 <script>
@@ -109,6 +112,8 @@ function start(){try{sv=JSON.parse(localStorage.getItem('batida-cliente')||'{}')
 if(!API){$('#app').innerHTML='';$('#app').appendChild(el('p','load','Abra pelo link de pedidos.'));return}
 API.menu().then(function(m){M=m||{flavors:[]};M.flavors=(M.flavors||[]).filter(function(f){return (f.name||'').trim()});if(!M.flavors.length){$('#app').textContent='';$('#app').appendChild(el('p','load','Nenhum sabor disponível agora. Volte mais tarde!'));return}render()},
 function(){$('#app').textContent='';$('#app').appendChild(el('p','load','Não foi possível carregar o cardápio. Verifique sua internet e tente de novo.'))})}
+function th(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('batida-pedir-theme',t)}catch(e){}$('#thb').textContent=t==='dark'?'☀️':'🌙'}
+$('#thb').onclick=function(){th(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};th(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
 start();
 })();
 </script>

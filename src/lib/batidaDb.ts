@@ -73,6 +73,17 @@ export function makeBatidaDb(sb: SupabaseClient) {
     );
   };
 
+  const isAuthErr = (e: unknown) => {
+    const x = e as { code?: string; status?: number; message?: string };
+    return (
+      x?.code === "42501" ||
+      x?.code === "PGRST301" ||
+      x?.status === 401 ||
+      x?.status === 403 ||
+      /jwt|permission denied|row-level security|not authorized/i.test(String(x?.message ?? ""))
+    );
+  };
+
   async function sendOp(op: Op) {
     if (op.k === "set") {
       const r = await sb.from("docs").upsert({ id: op.id, kind: op.kind, data: op.data });
@@ -101,6 +112,11 @@ export function makeBatidaDb(sb: SupabaseClient) {
         } catch (e) {
           if (isNetErr(e)) {
             online = false;
+            emitStatus();
+            return;
+          }
+          if (isAuthErr(e)) {
+            // sem login ou sessão vencida: guarda a alteração e tenta de novo depois do login
             emitStatus();
             return;
           }

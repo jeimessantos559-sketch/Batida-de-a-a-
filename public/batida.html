@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("batida-theme")==="dark"?"dark":"light")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Batida de Açaí · Clientes e Preços</title>
 <style>
 :root{--bg:#faf7ff;--card:#fff;--ink:#1b0b33;--mute:#675a80;--line:#e3d8f4;--brand:#5b1a8c;--brand-ink:#fff;--accent:#ffc72c;--good:#0f7b3c;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#140826;--card:#21113c;--ink:#f4edff;--mute:#bdaedb;--line:#3b2662;--brand:#b794ff;--brand-ink:#140826;--good:#4ade80;--bad:#ff8a80}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#140826;--card:#21113c;--ink:#f4edff;--mute:#bdaedb;--line:#3b2662;--brand:#b794ff;--brand-ink:#140826;--good:#4ade80;--bad:#ff8a80}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -96,6 +96,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .tiles button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px;font:inherit;cursor:pointer;min-height:92px}
 .tiles small{display:block;color:var(--mute);font-size:12px;font-weight:700}.tiles b{display:block;font-size:22px;line-height:1.2;margin:2px 0}.tiles span{font-size:12px;color:var(--mute)}
 .tiles .t1{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}.tiles .t1 small,.tiles .t1 span{color:var(--brand-ink);opacity:.9}
+.thb{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:none}
 .netb{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .netb.off{background:#ffc72c;color:#1b0b33}.netb.sync{background:var(--line);color:var(--ink)}
 .onew{display:flex;gap:8px;margin-bottom:14px}.onew .btn{flex:1;padding:14px}
@@ -211,6 +212,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <p class="sub" id="bkcount" style="margin:0 0 6px"></p><div id="bklist" style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 10px"></div>
 <button class="btn" id="bkgo" type="button" style="width:100%;margin-top:12px">Começar envio</button>
 <div id="bkrun" class="calcnote" hidden style="margin-top:12px"></div></div>
+<div class="card" id="acctc"><h2>Conta</h2><p class="sub" id="acctu" style="margin:0 0 10px"></p>
+<button class="btn ghost" id="acth" type="button" style="width:100%">Usar tema escuro</button>
+<h2 style="margin-top:18px">Trocar senha</h2>
+<label for="acp1">Nova senha (mínimo 4 caracteres)</label><input id="acp1" type="password" autocomplete="new-password">
+<label for="acp2">Repita a nova senha</label><input id="acp2" type="password" autocomplete="new-password">
+<button class="btn" id="acpb" type="button" style="width:100%;margin-top:10px">Salvar nova senha</button><p class="sub" id="acps" aria-live="polite" style="margin:8px 0 0"></p>
+<button class="btn ghost" id="acout" type="button" style="width:100%;margin-top:18px">Sair da conta</button></div>
 <div class="card" id="bkpc"><h2>Cópia de segurança</h2><p class="sub" style="margin:0 0 8px">O app já guarda uma cópia automática do banco todo dia. Se quiser uma cópia sua, baixe o arquivo abaixo e guarde no Drive ou no WhatsApp.</p>
 <button class="btn ghost" id="bkpb" type="button">Baixar cópia de todos os dados</button><p class="sub" id="bkps" style="margin:8px 0 0" aria-live="polite"></p></div>
 <div class="card">
@@ -1179,6 +1187,14 @@ return L.join('\n')}
 function renderClose(){var b=$('#closel');if(!b)return;var t=closeText();b.textContent=t;$('#closewa').href=waUrl('',t);document.querySelectorAll('#closed button').forEach(function(x){x.setAttribute('aria-pressed',+x.getAttribute('data-c')===closeOff)})}
 document.querySelectorAll('#closed button').forEach(function(x){x.onclick=function(){closeOff=+x.getAttribute('data-c');renderClose()}});
 if($('#tdclose'))$('#tdclose').onclick=function(){closeOff=0;if(window.__go)window.__go('rel');setTimeout(function(){var c=$('#closec');if(c)c.scrollIntoView({block:'start'})},100)};
+/* --- conta: usuário, senha, sair, tema --- */
+function AUTH(){try{return window.parent&&window.parent!==window?window.parent.batidaAuth:null}catch(e){return null}}
+(function(){var A=AUTH();var u=$('#acctu');if(u)u.textContent=A&&A.user?'Você entrou como '+A.user+'.':'Sem login.';
+if($('#acth'))$('#acth').onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
+if($('#acpb'))$('#acpb').onclick=function(){var a=$('#acp1').value,b=$('#acp2').value,st=$('#acps');if(a.length<4){st.textContent='A senha precisa ter pelo menos 4 caracteres.';return}if(a!==b){st.textContent='As duas senhas não são iguais.';return}
+if(!A||!A.changePassword){st.textContent='Não foi possível trocar a senha agora.';return}st.textContent='Salvando…';A.changePassword(a).then(function(){st.textContent='✔ Senha trocada!';$('#acp1').value='';$('#acp2').value=''},function(e){st.textContent=String(e&&e.message||e)})};
+if($('#acout'))$('#acout').onclick=function(){if(Date.now()-(window.__ct||0)<700)return;var b=this;if(!b.__arm){b.__arm=true;window.__ct=Date.now();b.textContent='Toque de novo para sair';setTimeout(function(){b.__arm=false;b.textContent='Sair da conta'},3000);return}if(A&&A.signOut)A.signOut()};
+if(!A&&$('#acctc')){['#acpb','#acout','#acp1','#acp2'].forEach(function(id){var e=$(id);if(e)e.disabled=true})}})();
 function renderExtra(){try{renderToday();renderInv();renderClose();renderLink();renderRank();if($('#bklist')&&!bkQ)renderBulk();renderReport();fillFlPrice();if($('#shopq')&&!$('#shopq').children.length)renderShopIn();else renderShop()}catch(e){console.error(e)}}
 window.__renderExtra=renderExtra;
 
@@ -1216,7 +1232,9 @@ cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 function sec(id){var d=document.createElement('section');d.id=id;d.hidden=true;main.appendChild(d);return d}
 var S={home:sec('vHome'),sell:sec('vSell'),ped:$('#p3'),cli:sec('vCli'),more:sec('vMore')};
 // barra do topo
-var tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<b id="tbt">Início</b><span id="tbd"></span>';main.insertBefore(tb,main.firstChild);
+var tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<b id="tbt">Início</b><span id="tbd"></span><button type="button" class="thb" id="thb" aria-label="Trocar tema claro ou escuro"></button>';main.insertBefore(tb,main.firstChild);
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('batida-theme',t)}catch(e){}var b=$('#thb');if(b){b.textContent=t==='dark'?'☀️':'🌙';b.title=t==='dark'?'Usar tema claro':'Usar tema escuro'}var c=$('#acth');if(c)c.textContent=t==='dark'?'Usar tema claro':'Usar tema escuro';try{if(window.parent&&window.parent.batidaTheme)window.parent.batidaTheme(t)}catch(e){}}
+window.__setTheme=setTheme;$('#thb').onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
 var h1=main.querySelector('h1');if(h1)h1.hidden=true;var wh=$('#where');if(wh)wh.hidden=true;
 $('#tbd').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 // Início: atalhos, hoje, cobranças, para produzir, produção
@@ -1243,14 +1261,14 @@ S.cli.appendChild(cst);var cl=card('#cc'),rk=$('#rankc'),bk=$('#bulkc'),lk=$('#l
 function showCli(m){if(cl)cl.hidden=m!=='list';if(rk)rk.hidden=m!=='rank';if(bk)bk.hidden=m!=='bulk';if(lk)lk.hidden=m!=='bulk';cst.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-c')===m)});if(m!=='list'&&window.__renderExtra)window.__renderExtra()}
 cst.querySelectorAll('button').forEach(function(b){b.onclick=function(){showCli(b.getAttribute('data-c'))}});showCli('list');
 // Mais: Gastos | Relatório | Receitas
-var st=document.createElement('div');st.className='subtabs';st.innerHTML='<button type="button" data-m="gastos" aria-pressed="true">Gastos</button><button type="button" data-m="rel" aria-pressed="false">Relatório</button><button type="button" data-m="precos" aria-pressed="false">Receitas</button>';
+var st=document.createElement('div');st.className='subtabs';st.innerHTML='<button type="button" data-m="gastos" aria-pressed="true">Gastos</button><button type="button" data-m="rel" aria-pressed="false">Relatório</button><button type="button" data-m="precos" aria-pressed="false">Receitas</button><button type="button" data-m="conta" aria-pressed="false">Conta</button>';
 S.more.appendChild(st);
 var mG=$('#p4'),mP=$('#p2'),mX=document.createElement('section');
 [$('#closec'),card('#sv0'),$('#repc'),card('#xb'),$('#bkpc')].forEach(function(c){if(c)mX.appendChild(c)});
 var shop=$('#shopc');if(shop&&mP)mP.insertBefore(shop,mP.firstChild);var ivc=$('#invc');if(ivc&&mP)mP.insertBefore(ivc,mP.firstChild);
-[mG,mX,mP].forEach(function(x){if(x){S.more.appendChild(x)}});
+var mC=document.createElement('section');var acc=$('#acctc');if(acc)mC.appendChild(acc);[mG,mX,mP,mC].forEach(function(x){if(x){S.more.appendChild(x)}});
 var p1=$('#p1');if(p1)p1.hidden=true;
-function showMore(m){if(m==='plan')m='rel';[['gastos',mG],['precos',mP],['rel',mX]].forEach(function(a){if(a[1])a[1].hidden=a[0]!==m});st.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===m)});
+function showMore(m){if(m==='plan')m='rel';[['gastos',mG],['precos',mP],['rel',mX],['conta',mC]].forEach(function(a){if(a[1])a[1].hidden=a[0]!==m});st.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===m)});
 if(m==='gastos'&&typeof window.__renderExp==='function')window.__renderExp();if(m!=='gastos'&&window.__renderExtra)window.__renderExtra();try{localStorage.setItem('batida-more',m)}catch(e){}}
 st.querySelectorAll('button').forEach(function(b){b.onclick=function(){showMore(b.getAttribute('data-m'))}});
 // barra de baixo
