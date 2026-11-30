@@ -507,6 +507,7 @@ return thanksMsg(nm,items,{paid:!lp.length&&!ow,method:!lp.length&&ow?'pix':fi?'
 function cobMsg(c,list){
 var nm=first(c),tot=list.reduce(function(t,s){return t+val(s)},0),today=sod(Date.now());
 var dmin=Math.min.apply(null,list.map(function(s){return sod(s.due||today)}));
+if(today-dmin>=3*864e5)return 'Olá'+(nm?', '+nm:'')+'! Tudo bem? Passando de novo sobre o pagamento da batida de açaí, combinado para '+fd(dmin)+', que ainda está em aberto: '+brl(tot)+'. Consegue acertar hoje? Se já pagou, me manda o comprovante por favor que eu dou baixa. Obrigado!'+'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(tot);
 var t='Olá'+(nm?', '+nm:'')+'! '+(dmin<today?'Lembrete: o pagamento da sua batida de açaí, combinado para '+fd(dmin)+', está em aberto.':dmin===today?'Lembrete: hoje é o dia do pagamento da sua batida de açaí.':'Lembrete: o pagamento da sua batida de açaí está combinado para '+fd(dmin)+'.');
 t+='\n\nResumo do pedido:';list.slice().sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)}).forEach(function(s){var q=num(s.qty);t+='\n- '+fd(s.createdAt||Date.now())+': '+q+(q===1?' garrafa ':' garrafas ')+flName(flOf(s))});
 t+='\n\nValor a pagar: '+brl(tot)+' (Pix).';
