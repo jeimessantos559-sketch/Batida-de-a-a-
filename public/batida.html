@@ -1118,7 +1118,7 @@ document.querySelectorAll('#rankc .chips button').forEach(function(b){b.setAttri
 var hint=$('#rankh');
 if(rankM==='top'){L.sort(function(a,b){return b.q-a.q||b.v-a.v});L=L.slice(0,15);hint.textContent='Quem mais comprou garrafas desde o começo.'}
 else if(rankM==='gone'){L=L.filter(function(e){return today-sod(e.last)>=10*DAY});L.sort(function(a,b){return b.q-a.q});hint.textContent='Clientes que não compram há 10 dias ou mais. Mande uma mensagem chamando de volta.'}
-else if(rankM==='loy'){L.sort(function(a,b){return b.ly.av-a.ly.av||b.ly.pr-a.ly.pr||b.q-a.q});hint.textContent='Cartão fidelidade: a cada '+LOY+' garrafas, 1 grátis. Só aparece aqui no app, não vai na mensagem do cliente. Para dar a grátis, marque a opção na tela Vender.'}
+else if(rankM==='loy'){L.sort(function(a,b){return b.ly.av-a.ly.av||b.ly.pr-a.ly.pr||b.q-a.q});hint.textContent='Cartão fidelidade: a cada '+LOY+' garrafas, 1 grátis. Não vai na mensagem da venda. Para avisar quem ganhou, toque em "🎁 Avisar no WhatsApp"; para dar a grátis, marque a opção na tela Vender.'}
 else{L=L.filter(function(e){return e.late>0});L.sort(function(a,b){return b.late-a.late});hint.textContent='Clientes com pagamento atrasado (passou do dia combinado).'}
 if(!L.length){box.appendChild(el('p','empty',rankM==='late'?'Ninguém atrasado. 🎉':rankM==='gone'?'Nenhum cliente sumido.':'Ainda não há vendas.'));return}
 L.forEach(function(e,i){var r=el('div','cl');var h=el('div','ch');h.appendChild(el('b','',(rankM==='top'?(i+1)+'. ':'')+(e.c.name||'Cliente')));
@@ -1126,7 +1126,10 @@ h.appendChild(el('span','badge '+(rankM==='late'?'b-late':rankM==='loy'&&e.ly.av
 var dd=Math.round((today-sod(e.last))/DAY);r.appendChild(el('div','meta',brl(e.v)+' no total · '+plural(e.n,'compra','compras')+' · última '+(dd===0?'hoje':dd===1?'ontem':'há '+dd+' dias ('+fd(e.last)+')')+(e.owe&&rankM!=='late'?' · deve '+brl(e.owe):'')+(rankM!=='loy'?(e.ly.av?' · 🎁 '+e.ly.av+' grátis':' · fidelidade '+e.ly.pr+'/'+LOY):'')));
 var dg=waNum(e.c);if(dg&&rankM!=='top'&&rankM!=='loy'){var a=el('div','acts');var w=el('a','btn small','WhatsApp');var nm=(e.c.name||'').trim().split(' ')[0];
 var msg=rankM==='gone'?'Oi'+(nm?', '+nm:'')+'! Tudo bem? Faz um tempinho que você não pega uma batida de açaí. Tenho fresquinha essa semana, quer que eu separe pra você?':cobMsg(e.c,cSales(e.c).filter(pend));
-waLink(w,dg,msg);a.appendChild(w);r.appendChild(a)}box.appendChild(r)})}
+waLink(w,dg,msg);a.appendChild(w);r.appendChild(a)}
+if(rankM==='loy'&&e.ly.av>0){var a2=el('div','acts');if(dg){var w2=el('a','btn small','🎁 Avisar no WhatsApp');waLink(w2,dg,giftMsg(e.c));a2.appendChild(w2)}else a2.appendChild(el('span','sub','Sem WhatsApp cadastrado'));r.appendChild(a2)}
+box.appendChild(r)})}
+function giftMsg(c){var nm=(c.name||'').trim().split(' ')[0];return 'Olá'+(nm?', '+nm:'')+'! 💜\n\nPassando para agradecer de coração pela confiança em comprar comigo. Cada pedido seu faz muita diferença e me motiva a caprichar ainda mais em cada batida!\n\n🎉 E tenho uma ótima notícia: você completou '+LOY+' compras no nosso cartão fidelidade e ganhou 1 garrafa grátis! Hoje mesmo levo a sua de presente.\n\nParabéns e obrigado por fazer parte disso! 🍇'}
 document.querySelectorAll('#rankc .chips button').forEach(function(b){b.onclick=function(){rankM=b.getAttribute('data-r');renderRank()}});
 
 /* --- relatório com gráfico --- */
