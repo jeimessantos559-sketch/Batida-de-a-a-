@@ -198,7 +198,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="card" id="invalc" hidden><h2>⚠ Estoque acabando</h2><div id="invall"></div><button class="btn ghost small" type="button" id="invgo" style="margin-top:8px">Ver estoque</button></div>
 <div class="card" id="hprodc" hidden><h2>Para produzir</h2><div id="hprod"></div></div>
 <div class="card" id="rankc"><h2>Ranking de clientes</h2>
-<div class="chips"><button data-r="top" aria-pressed="true">Mais compram</button><button data-r="gone" aria-pressed="false">Sumidos</button><button data-r="late" aria-pressed="false">Atrasados</button></div>
+<div class="chips"><button data-r="top" aria-pressed="true">Mais compram</button><button data-r="gone" aria-pressed="false">Sumidos</button><button data-r="late" aria-pressed="false">Atrasados</button><button data-r="loy" aria-pressed="false">🎁 Fidelidade</button></div>
+<div id="rankg" class="calcnote" hidden style="margin-top:10px"></div>
 <p class="sub" id="rankh" style="margin:6px 0 0"></p><div id="rankl"></div></div>
 <div class="card" id="closec"><h2>Fechamento do dia</h2>
 <div class="chips" id="closed"><button data-c="0" aria-pressed="true">Hoje</button><button data-c="-1" aria-pressed="false">Ontem</button></div>
@@ -639,7 +640,7 @@ function itemLines(items){var L=items.slice().sort(function(a,b){return (a.d||0)
 return (multi?'\n\nResumo das compras:':'\n\nResumo do pedido:')+L.map(function(x){return '\n- '+x.q+' '+x.n+(x.d?' - '+fd(x.d):'')+(x.free?' ('+(x.free===x.q?'grátis':x.free+' grátis')+', cartão fidelidade)':'')}).join('')}
 function thanksMsg(nm,items,o){o=o||{};items=items.slice().sort(function(a,b){return (a.d||0)-(b.d||0)});var fa=[];items.forEach(function(x){var n=String(x.n).toLowerCase();if(fa.indexOf(n)<0)fa.push(n)});var fj=fa.length>1?fa.slice(0,-1).join(', ')+' e '+fa[fa.length-1]:(fa[0]||'açaí');
 var t='Olá'+(nm?', '+nm:'')+'! Muito obrigado pela preferência! '+(fa.length>1?'Suas batidas de '+fj+' são feitas':'Sua batida de '+fj+' é feita')+' com muito carinho.';
-t+=itemLines(items);if(o.loy)t+=o.loy;var due=Math.round(items.reduce(function(a,x){return a+x.v},0)*100)/100;
+t+=itemLines(items);var due=Math.round(items.reduce(function(a,x){return a+x.v},0)*100)/100;
 if(o.paid||due<=0)return t+(due<=0&&!o.paid?'':'\n\nPagamento recebido. Obrigado!');
 if(o.method==='cartao')return t+'\n\nValor: '+brl(due)+' (cartão).';
 t+='\n\nValor a pagar: '+brl(due)+(o.method==='fiado'&&o.due?' (pagamento dia '+fd(o.due)+')':' (Pix)')+'.';
@@ -1089,17 +1090,19 @@ function renderRank(){var box=$('#rankl');if(!box)return;box.textContent='';var 
 var byName={};clients.forEach(function(c){byName[(c.name||'').trim().toLowerCase()]=c});var st={};
 liteRows().forEach(function(r){var c=r.cid?clients.filter(function(x){return x.id===r.cid})[0]:byName[(r.cn||'').trim().toLowerCase()];if(!c)return;var e=st[c.id]||(st[c.id]={c:c,q:0,v:0,last:0,n:0,ts:[]});e.q+=r.q;e.v+=r.v;e.ts.push(r.t||0);if(r.t>e.last)e.last=r.t});
 Object.keys(st).forEach(function(k){var e=st[k],t=e.ts.sort(function(a,b){return a-b}),n=0,prev=-1e15;t.forEach(function(x){if(x-prev>12e4)n++;prev=x});e.n=n});
-var L=Object.keys(st).map(function(k){var e=st[k];var l=cSales(e.c).filter(pend);e.owe=owed(l);e.late=l.filter(function(s){return s.due&&sod(s.due)<today}).reduce(function(t,s){return t+val(s)},0);return e});
+var L=Object.keys(st).map(function(k){var e=st[k];var l=cSales(e.c).filter(pend);e.owe=owed(l);e.late=l.filter(function(s){return s.due&&sod(s.due)<today}).reduce(function(t,s){return t+val(s)},0);e.ly=loyalty(e.c);return e});
+var gift=L.filter(function(e){return e.ly.av>0}),near=L.filter(function(e){return !e.ly.av&&e.ly.pr===LOY-1}),rg=$('#rankg');if(rg){var gt=[];if(gift.length)gt.push('🎁 Ganharam garrafa grátis: '+gift.map(function(e){return (e.c.name||'Cliente')+(e.ly.av>1?' ('+e.ly.av+')':'')}).join(', ')+'.');if(near.length)gt.push('Falta 1 para ganhar: '+near.map(function(e){return e.c.name||'Cliente'}).join(', ')+'.');rg.hidden=!gt.length;rg.textContent=gt.join(' ')}
 document.querySelectorAll('#rankc .chips button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-r')===rankM)});
 var hint=$('#rankh');
 if(rankM==='top'){L.sort(function(a,b){return b.q-a.q||b.v-a.v});L=L.slice(0,15);hint.textContent='Quem mais comprou garrafas desde o começo.'}
 else if(rankM==='gone'){L=L.filter(function(e){return today-sod(e.last)>=10*DAY});L.sort(function(a,b){return b.q-a.q});hint.textContent='Clientes que não compram há 10 dias ou mais. Mande uma mensagem chamando de volta.'}
+else if(rankM==='loy'){L.sort(function(a,b){return b.ly.av-a.ly.av||b.ly.pr-a.ly.pr||b.q-a.q});hint.textContent='Cartão fidelidade: a cada '+LOY+' garrafas, 1 grátis. Só aparece aqui no app, não vai na mensagem do cliente. Para dar a grátis, marque a opção na tela Vender.'}
 else{L=L.filter(function(e){return e.late>0});L.sort(function(a,b){return b.late-a.late});hint.textContent='Clientes com pagamento atrasado (passou do dia combinado).'}
 if(!L.length){box.appendChild(el('p','empty',rankM==='late'?'Ninguém atrasado. 🎉':rankM==='gone'?'Nenhum cliente sumido.':'Ainda não há vendas.'));return}
 L.forEach(function(e,i){var r=el('div','cl');var h=el('div','ch');h.appendChild(el('b','',(rankM==='top'?(i+1)+'. ':'')+(e.c.name||'Cliente')));
-h.appendChild(el('span','badge '+(rankM==='late'?'b-late':'b-wait'),rankM==='late'?brl(e.late):plural(e.q,'garrafa','garrafas')));r.appendChild(h);
-var dd=Math.round((today-sod(e.last))/DAY);r.appendChild(el('div','meta',brl(e.v)+' no total · '+plural(e.n,'compra','compras')+' · última '+(dd===0?'hoje':dd===1?'ontem':'há '+dd+' dias ('+fd(e.last)+')')+(e.owe&&rankM!=='late'?' · deve '+brl(e.owe):'')));
-var dg=waNum(e.c);if(dg&&rankM!=='top'){var a=el('div','acts');var w=el('a','btn small','WhatsApp');var nm=(e.c.name||'').trim().split(' ')[0];
+h.appendChild(el('span','badge '+(rankM==='late'?'b-late':rankM==='loy'&&e.ly.av?'b-ok':'b-wait'),rankM==='late'?brl(e.late):rankM==='loy'?(e.ly.av?'🎁 '+e.ly.av+' grátis':e.ly.pr+' de '+LOY):plural(e.q,'garrafa','garrafas')));r.appendChild(h);
+var dd=Math.round((today-sod(e.last))/DAY);r.appendChild(el('div','meta',brl(e.v)+' no total · '+plural(e.n,'compra','compras')+' · última '+(dd===0?'hoje':dd===1?'ontem':'há '+dd+' dias ('+fd(e.last)+')')+(e.owe&&rankM!=='late'?' · deve '+brl(e.owe):'')+(rankM!=='loy'?(e.ly.av?' · 🎁 '+e.ly.av+' grátis':' · fidelidade '+e.ly.pr+'/'+LOY):'')));
+var dg=waNum(e.c);if(dg&&rankM!=='top'&&rankM!=='loy'){var a=el('div','acts');var w=el('a','btn small','WhatsApp');var nm=(e.c.name||'').trim().split(' ')[0];
 var msg=rankM==='gone'?'Oi'+(nm?', '+nm:'')+'! Tudo bem? Faz um tempinho que você não pega uma batida de açaí. Tenho fresquinha essa semana, quer que eu separe pra você?':cobMsg(e.c,cSales(e.c).filter(pend));
 waLink(w,dg,msg);a.appendChild(w);r.appendChild(a)}box.appendChild(r)})}
 document.querySelectorAll('#rankc .chips button').forEach(function(b){b.onclick=function(){rankM=b.getAttribute('data-r');renderRank()}});
