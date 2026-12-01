@@ -494,10 +494,10 @@ function prodTodayOld(){if(P.prodDay==null&&P.stock!=null){P.prodDay=sod(Date.no
 function soldToday(fid){var t=sod(Date.now());return sales.filter(function(s){return sod(s.createdAt||0)===t&&(!fid||flOf(s)===fid)}).reduce(function(a,s){return a+num(s.qty)},0)+archives.reduce(function(a,ar){return a+(ar.rows||[]).filter(function(r){return sod(r.d)===t&&(!fid||flOf({fl:r.fl})===fid)}).reduce(function(b,r){return b+num(r.q)},0)},0)}
 function ordersFor(day){return orders.filter(function(o){return o.status!=='done'&&(day===null?true:sod(o.delivery||0)===day)}).reduce(function(t,o){return t+num(o.qty)},0)}
 function rdOld(o){return !!(o&&o.status!=='todo'&&o.readyAt&&sod(o.readyAt)<sod(Date.now()))}
-function dueToday(fid){var t=sod(Date.now());return orders.filter(function(o){if(o.status==='done'||(fid&&flOf(o)!==fid))return false;return o.status==='ready'&&!rdOld(o)}).reduce(function(a,o){return a+Math.max(0,num(o.qty)-(o.status==='ready'?fzOf(o):0))},0)}
+function dueToday(fid){var t=sod(Date.now());return orders.filter(function(o){if(o.status==='done'||(fid&&flOf(o)!==fid))return false;return o.status==='ready'&&!rdOld(o)}).reduce(function(a,o){return a+num(o.qty)},0)}
 function fzOf(o){return Math.max(0,Math.round(num(o&&o.fzq))||0)}
-function soldPool(fid){var t=sod(Date.now()),ex={};orders.forEach(function(o){if(rdOld(o))ex[o.id]=1e9;else if(fzOf(o))ex[o.id]=fzOf(o)});return soldToday(fid)-sales.filter(function(s){return s.oid&&ex[s.oid]&&sod(s.createdAt||0)===t&&(!fid||flOf(s)===fid)}).reduce(function(a,s){return a+Math.min(num(s.qty),ex[s.oid])},0)}
-function sepOld(fid){return orders.filter(function(o){return o.status==='ready'&&(!fid||flOf(o)===fid)}).reduce(function(a,o){return a+(rdOld(o)?num(o.qty):Math.min(num(o.qty),fzOf(o)))},0)}
+function soldPool(fid){var t=sod(Date.now()),ex={};orders.forEach(function(o){if(rdOld(o))ex[o.id]=1e9});return soldToday(fid)-sales.filter(function(s){return s.oid&&ex[s.oid]&&sod(s.createdAt||0)===t&&(!fid||flOf(s)===fid)}).reduce(function(a,s){return a+Math.min(num(s.qty),ex[s.oid])},0)}
+function sepOld(fid){return orders.filter(function(o){return o.status==='ready'&&(!fid||flOf(o)===fid)}).reduce(function(a,o){return a+(rdOld(o)?num(o.qty):0)},0)}
 function freeToday(fid){if(!fid)return fls().reduce(function(t,f){return t+Math.max(0,freeToday(f.id))},0);var h=Math.max(0,prodToday(fid)-soldPool(fid));return h-dueToday(fid)}
 function renderStock(){if(!$('#st1'))return;var pr=prodToday(),sd=soldPool(),dt=dueToday(),fr=freeToday();
 $('#sth').textContent='Produção de hoje ('+fd(Date.now())+')';
@@ -510,7 +510,7 @@ if(miss.length){w.textContent='Você marcou como pronto mais do que foi lançado
 else if(!pr&&!dt)w.textContent='Quando fizer ou trouxer garrafas para vender, escolha o sabor abaixo, digite a quantidade e toque em "+ Produzi".';
 else if(fr>0)w.textContent='Pode vender '+plural(fr,'garrafa','garrafas')+'. Os pedidos prontos já estão descontados.';
 else w.textContent=dt?'O que sobrou já está separado para pedidos prontos.':'Produção de hoje esgotada.';
-var so=sepOld(),xs=soldToday()-sd;$('#stn').textContent=(so?plural(so,'garrafa pronta','garrafas prontas')+' saíram do freezer ou de dias anteriores, fora dessa conta.':'')+(xs?(so?' ':'')+plural(xs,'garrafa separada foi entregue','garrafas separadas foram entregues')+' hoje.':'');
+var so=sepOld(),xs=soldToday()-sd;$('#stn').textContent=(so?plural(so,'garrafa pronta','garrafas prontas')+' de dias anteriores esperando entrega, fora dessa conta.':'')+(xs?(so?' ':'')+plural(xs,'garrafa separada foi entregue','garrafas separadas foram entregues')+' hoje.':'');
 if(!stFl||!fls().some(function(f){return f.id===stFl}))stFl=(fls()[0]||{}).id;segFl($('#stseg'),stFl,function(id){stFl=id;renderStock()});renderFrz()}
 var stFl=null;
 function setProd(v,fid,noInv){var fk=fid||stFl||(fls()[0]||{}).id,dlt=Math.max(0,Math.round(v))-prodToday(fk);if(dlt&&!noInv)invUse(dlt);if(sod(P.prodDay||0)!==sod(Date.now())){P.prodBy={}}P.prodDay=sod(Date.now());P.prodBy=Object.assign({},P.prodBy);P.prodBy[fid||stFl||(fls()[0]||{}).id]=Math.max(0,Math.round(v));P.prod=prodToday();saveNow();renderStock();showTotal();oTotal()}
@@ -787,7 +787,7 @@ function freeReady(o){if(o.status!=='ready')return 0;var t=sod(Date.now());if(o.
 var q=Math.max(1,Math.round(num(o.qty))||1),fid=flOf(o);setProd(prodToday(fid)+q,fid,true);return q}
 function takeFrz(x){var q=Math.max(1,Math.round(num(x.qty))||1),f=flOf(x),h=frz(f),t=Math.min(h,q);if(t){P.frz=Object.assign({},P.frz||{});P.frz[f]=h-t}return t}
 function markReady(list){var now=Date.now(),mv={},n=0;list.forEach(function(x){if(x.status!=='todo')return;var t=takeFrz(x);if(t){mv[flOf(x)]=(mv[flOf(x)]||0)+t;n+=t}updOrder(x,{status:'ready',readyAt:now,fzq:t||null})});
-if(n){saveNow();renderStock();setONote('🧊 '+plural(n,'garrafa saiu','garrafas saíram')+' do freezer e '+(n===1?'ficou separada':'ficaram separadas')+' para o pedido.')}}
+if(n){saveNow();renderStock();setONote('🧊 '+plural(n,'garrafa saiu','garrafas saíram')+' do freezer e '+(n===1?'foi descontada':'foram descontadas')+' também na Produção de hoje (Prontas).')}}
 function unreadyOne(x){if(x.status!=='ready')return 0;if(rdOld(x))return freeReady(x);var t=fzOf(x);if(t){var f=flOf(x);P.frz=Object.assign({},P.frz||{});P.frz[f]=frz(f)+t;saveNow();renderStock()}return 0}
 function toastO(q){var t=$('#otv');if(t){t.textContent='✔ '+q+(q===1?' garrafa separada voltou':' garrafas separadas voltaram')+' para o estoque de hoje.';setTimeout(oTotal,3500)}}
 function oEditor(o){
