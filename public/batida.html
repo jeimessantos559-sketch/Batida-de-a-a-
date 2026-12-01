@@ -511,7 +511,7 @@ else if(!pr&&!dt)w.textContent='Quando fizer ou trouxer garrafas para vender, es
 else if(fr>0)w.textContent='Pode vender '+plural(fr,'garrafa','garrafas')+'. Os pedidos prontos já estão descontados.';
 else w.textContent=dt?'O que sobrou já está separado para pedidos prontos.':'Produção de hoje esgotada.';
 var so=sepOld(),xs=soldToday()-sd;$('#stn').textContent=(so?plural(so,'garrafa pronta','garrafas prontas')+' saíram do freezer ou de dias anteriores, fora dessa conta.':'')+(xs?(so?' ':'')+plural(xs,'garrafa separada foi entregue','garrafas separadas foram entregues')+' hoje.':'');
-if(!stFl||!fls().some(function(f){return f.id===stFl}))stFl=(fls()[0]||{}).id;segFl($('#stseg'),stFl,function(id){stFl=id;renderStock()},true);renderFrz()}
+if(!stFl||!fls().some(function(f){return f.id===stFl}))stFl=(fls()[0]||{}).id;segFl($('#stseg'),stFl,function(id){stFl=id;renderStock()});renderFrz()}
 var stFl=null;
 function setProd(v,fid,noInv){var fk=fid||stFl||(fls()[0]||{}).id,dlt=Math.max(0,Math.round(v))-prodToday(fk);if(dlt&&!noInv)invUse(dlt);if(sod(P.prodDay||0)!==sod(Date.now())){P.prodBy={}}P.prodDay=sod(Date.now());P.prodBy=Object.assign({},P.prodBy);P.prodBy[fid||stFl||(fls()[0]||{}).id]=Math.max(0,Math.round(v));P.prod=prodToday();saveNow();renderStock();showTotal();oTotal()}
 function renderSummary(){
