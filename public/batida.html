@@ -378,7 +378,9 @@ var P={yield:10,ing:[{n:'Açaí',v:0},{n:'Maracujá',v:0},{n:'Leite ou outros',v
 var clients=[],sales=[],orders=[],archives=[],expenses=[],col=null,gotRemote=false,migrated=false,q='',timer=null,openId=null;
 try{var d=JSON.parse(localStorage.getItem(LS)||'null');if(d){clients=d.clients||[];sales=d.sales||[];orders=d.orders||[];archives=d.archives||[];expenses=d.expenses||[];Object.assign(P,d.P||{})}}catch(e){}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({clients:col?[]:clients,sales:col?[]:sales,orders:col?[]:orders,archives:col?[]:archives,expenses:col?[]:expenses,P:P}))}catch(e){}}
-function saveP(){syncFl();clearTimeout(timer);timer=setTimeout(function(){if(col&&gotRemote){col.doc('pricing').set(P).catch(function(){})}lsSave()},500)}
+var pPend=false;
+function stableJ(o){if(Array.isArray(o))return '['+o.map(stableJ).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).filter(function(k){return o[k]!==undefined}).sort().map(function(k){return JSON.stringify(k)+':'+stableJ(o[k])}).join(',')+'}';return JSON.stringify(o===undefined?null:o)}
+function saveP(){syncFl();clearTimeout(timer);pPend=true;timer=setTimeout(function(){pPend=false;if(col&&gotRemote){col.doc('pricing').set(P).catch(function(){})}lsSave()},500)}
 
 function tab(n){[1,2,3,4].forEach(function(k){$('#p'+k).hidden=n!==k;$('#t'+k).setAttribute('aria-selected',n===k)});if(n===3)renderOrders()}
 $('#t1').onclick=function(){tab(1)};$('#t3').onclick=function(){tab(3)};$('#t4').onclick=function(){tab(4)};$('#t2').onclick=function(){tab(2)};
@@ -488,7 +490,7 @@ if(migrateP())setTimeout(saveP,0);
 ensureFl();
 function inPer(s){var t=s.createdAt||0,d=new Date();if(per==='day'||per==='d1'||per==='d2'||per==='pick')return sod(t)===perStart();if(per==='month'){var x=new Date(t);return x.getMonth()===d.getMonth()&&x.getFullYear()===d.getFullYear()}return true}
 function profit(s){var v=val(s),m=s.paid?(s.paidMethod||s.method):s.method;if(m==='cartao')v*=1-num(P.fee)/100;return v-flCost(flOf(s))*num(s.qty)}
-function saveNow(){syncFl();clearTimeout(timer);if(col&&gotRemote){col.doc('pricing').set(P).catch(function(){})}lsSave()}
+function saveNow(){syncFl();clearTimeout(timer);pPend=false;if(col&&gotRemote){col.doc('pricing').set(P).catch(function(){})}lsSave()}
 function ensureFl(){if(!Array.isArray(P.flavors)||!P.flavors.length){P.flavors=[{id:'f1',name:'Açaí com Maracujá',ing:P.ing||[],yield:P.yield||1}];P.cf=0}
 if(!(P.cf>=0&&P.cf<P.flavors.length))P.cf=0;var f=P.flavors[P.cf];if(!Array.isArray(f.ing))f.ing=[];P.ing=f.ing;P.yield=f.yield;
 if(!P.prodBy||typeof P.prodBy!=='object')P.prodBy={};if(P.prod&&!Object.keys(P.prodBy).length&&sod(P.prodDay||0)===sod(Date.now()))P.prodBy[P.flavors[0].id]=Number(P.prod)||0}
@@ -1296,6 +1298,7 @@ if(!migrated){migrated=true;if(!remote.length&&local.length){var map={};Promise.
 var all=remote.map(function(x){return Object.assign({id:x.id},JSON.parse(JSON.stringify(x.data())))});clients=all.filter(function(r){return r.type!=='sale'&&r.type!=='order'&&r.type!=='archive'&&r.type!=='expense'});expenses=all.filter(function(r){return r.type==='expense'});archives=all.filter(function(r){return r.type==='archive'});sales=all.filter(function(r){return r.type==='sale'});orders=all.filter(function(r){return r.type==='order'});
 var p=s.docs.find(function(x){return x.id==='pricing'});
 if(!gotRemote){gotRemote=true;if(p){Object.assign(P,JSON.parse(JSON.stringify(p.data())))}if(migrateP())saveP();ensureFl();fillPricing();renderFl()}
+else if(p&&!pPend){var rd=JSON.parse(JSON.stringify(p.data()));if(stableJ(Object.assign({},P,rd))!==stableJ(P)){var ae=document.activeElement,edit=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&(F[ae.id]!==undefined||($('#ings')&&$('#ings').contains(ae)));Object.assign(P,rd);ensureFl();if(!edit)fillPricing();renderFl();lsSave()}}
 renderClients();renderOrders();renderExp();fillMonths();renderExtra();if(gotRemote)runArchive()},function(){});
 })}).catch(function(){})}
 })();
