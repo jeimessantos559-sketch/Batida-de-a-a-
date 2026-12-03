@@ -126,32 +126,45 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div><small>No cartão</small><b id="sv3">R$ 0,00</b></div>
 <div><small>A receber</small><b id="sv4">R$ 0,00</b><small id="sv5"></small></div>
 </div></div>
-<div class="card" aria-live="polite"><h2 id="sth">Produção de hoje</h2>
-<div class="sum sum4">
-<div><small>Feitas</small><b id="st1">0</b></div>
-<div><small>Vendidas</small><b id="st2">0</b></div>
-<div><small>Prontas</small><b id="st4">0</b></div>
-<div><small>Livres</small><b id="st3">0</b></div>
+<div class="card" aria-live="polite"><h2 id="sth">🎒 Na mochila hoje</h2>
+<div class="sum">
+<div><small>Na mochila</small><b id="st1">0</b></div>
+<div><small>De pedidos</small><b id="st4">0</b></div>
+<div><small>Livres p/ vender</small><b id="st3">0</b></div>
 </div>
 <div id="stf"></div>
 <p class="sub" id="stw" style="margin:10px 0 0"></p>
 <p class="sub" id="stn" style="margin:4px 0 0"></p>
-<div class="stctl"><label id="stfl" style="margin-top:0">Lançar produção de hoje: escolha o sabor</label><div class="fl" id="stseg" role="radiogroup" aria-labelledby="stfl"></div>
-<div class="row" style="margin-top:10px;align-items:center"><input id="stq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas" style="flex:.6"><button class="btn small" id="stadd" style="flex:1">+ Produzi</button><button class="btn ghost small" id="stset" style="flex:1">Corrigir</button></div>
+<button type="button" class="btn ghost small" id="stall" style="width:100%;margin-top:10px" hidden>Cheguei em casa: devolver as livres</button>
+<div class="stctl"><label id="stfl" style="margin-top:0">Mexer na mochila: escolha o sabor</label><div class="fl" id="stseg" role="radiogroup" aria-labelledby="stfl"></div>
+<div class="row" style="margin-top:10px;align-items:center"><input id="stq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas" style="flex:.6"><button class="btn small" id="stadd" style="flex:1.4">Coloquei na mochila</button></div>
+<div class="row" style="margin-top:8px"><button class="btn ghost small" id="stback" style="flex:1">Voltou pra casa</button><button class="btn ghost small" id="stset" style="flex:1">Corrigir</button></div>
+<p class="sub" style="margin:8px 0 0">"Coloquei na mochila" tira de casa. "Voltou pra casa" devolve garrafas livres. "Corrigir": digite quantas desse sabor estão na mochila agora.</p>
 </div></div>
-<div class="card" aria-live="polite"><h2>Estoque em casa (freezer)</h2>
+<div class="card" aria-live="polite"><h2>🏠 Em casa (freezer)</h2>
 <div class="sum">
-<div><small>No freezer</small><b id="fz1">0</b></div>
+<div><small>Em casa</small><b id="fz1">0</b></div>
 <div><small>Pedidos amanhã</small><b id="fz2">0</b></div>
 <div><small>Falta fazer</small><b id="fz3">0</b></div>
 </div>
 <div class="stf" id="fzf"></div>
 <p class="sub" id="fzw" style="margin:8px 0 0"></p>
-<label id="fzfl" style="margin-top:12px">Sabor</label><div class="fl" id="fzseg" role="radiogroup" aria-labelledby="fzfl"></div>
-<div class="row" style="margin-top:10px;align-items:center"><input id="fzq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas no freezer" style="flex:.6"><button class="btn small" id="fzadd" style="flex:1">+ Guardei</button><button class="btn ghost small" id="fzset" style="flex:1">Corrigir</button></div>
-<div class="row" style="margin-top:8px"><button class="btn ghost small" id="fztake" style="flex:1">Levei para vender</button><button class="btn ghost small" id="fzback" style="flex:1">Sobra voltou</button></div>
-<div id="mkh" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"></div>
-<p class="sub" style="margin:8px 0 0">"+ Guardei": fez e colocou no freezer (desconta os ingredientes). "Levei para vender": tira do freezer e soma na Produção de hoje. "Sobra voltou": tira da Produção de hoje e devolve ao freezer.</p>
+<div class="stctl"><label id="fzfl" style="margin-top:0">Contou o freezer e está diferente? Escolha o sabor</label><div class="fl" id="fzseg" role="radiogroup" aria-labelledby="fzfl"></div>
+<div class="row" style="margin-top:10px;align-items:center"><input id="fzq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas em casa" style="flex:.6"><button class="btn ghost small" id="fzset" style="flex:1.4">Corrigir quantidade em casa</button></div>
+</div></div>
+<div class="card" aria-live="polite"><h2 id="mkt">🍇 Produzi hoje</h2>
+<div class="sum">
+<div><small>Hoje</small><b id="mk1">0</b></div>
+<div><small>Ontem</small><b id="mk2">0</b></div>
+<div><small>Últimos 7 dias</small><b id="mk3">0</b></div>
+</div>
+<p class="sub" id="mkd" style="margin:8px 0 0"></p>
+<div class="stctl"><label id="mkfl" style="margin-top:0">Fez garrafas? Escolha o sabor</label><div class="fl" id="mkseg" role="radiogroup" aria-labelledby="mkfl"></div>
+<div class="row" style="margin-top:10px;align-items:center"><input id="mkq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas feitas" style="flex:.6"><button class="btn small" id="mkadd" style="flex:1">+ Fiz</button><button class="btn ghost small" id="mkset" style="flex:1">Corrigir</button></div>
+<label class="ck" style="display:flex;align-items:center;gap:10px;margin:10px 0 0;color:var(--ink);font-size:15px"><input type="checkbox" id="mkbag" style="width:24px;height:24px;flex:none"> Já vão direto para a mochila</label>
+<p class="sub" id="mkw" style="margin:8px 0 0">"+ Fiz" soma no dia, guarda em casa (ou na mochila, se marcar) e desconta os ingredientes. "Corrigir": digite o total certo feito hoje desse sabor.</p>
+</div>
+<div id="mkh"></div>
 </div>
 <div class="card" aria-live="polite"><h2>Caixa de açaí</h2>
 <div class="sum">
@@ -228,7 +241,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <p class="sub" id="reps" style="margin:6px 0 4px"></p><div id="repg"></div><p class="sub" id="repd" style="margin:8px 0 0" aria-live="polite"></p>
 <h2 style="margin-top:16px">Por sabor neste mês</h2><div id="repf"></div></div>
 <div class="card" id="invc"><h2>Estoque de ingredientes</h2>
-<p class="sub" style="margin:0 0 8px">Quando você lança "+ Produzi" na Produção de hoje, o app desconta daqui sozinho. Quando comprar, some em <b>+ Comprei</b>.</p>
+<p class="sub" style="margin:0 0 8px">Quando você lança "+ Fiz" em Produzi hoje, o app desconta daqui sozinho. Quando comprar, some em <b>+ Comprei</b>.</p>
 <div id="invcan" class="calcnote" style="margin:0 0 10px"></div><div id="invl"></div>
 <details style="margin-top:10px"><summary>Ajustar quanto vai em cada garrafa e o aviso de acabando</summary><div id="invcfg"></div></details></div>
 <div class="card" id="linkc"><h2>Link de pedidos</h2><p class="sub" style="margin:0 0 8px">Mande este link para os clientes. Eles escolhem os sabores, a data e o pagamento (Pix ou cartão), e o pedido aparece sozinho na aba Pedidos.</p>
@@ -504,31 +517,38 @@ function newFl(name){syncFl();var id='f'+Date.now().toString(36);P.flavors.push(
 function segFl(box,cur,onpick,noAdd){box.textContent='';fls().forEach(function(f){var b=el('button','',f.name);b.setAttribute('role','radio');b.setAttribute('aria-checked',f.id===cur);b.onclick=function(){onpick(f.id)};box.appendChild(b)});
 if(noAdd)return;var ad=el('button','','+ Novo sabor');ad.style.borderStyle='dashed';ad.onclick=function(){ad.remove();var w=el('div','row');w.style.cssText='width:100%;margin-top:4px';var i=document.createElement('input');i.placeholder='Nome do sabor (ex.: Ninho)';i.setAttribute('aria-label','Nome do novo sabor');var ok=el('button','btn small','Criar');ok.style.flex='none';
 var go=function(){var v=i.value.trim();if(!v){i.focus();return}var id=newFl(v);renderFl();onpick(id)};ok.onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};w.appendChild(i);w.appendChild(ok);box.appendChild(w);i.focus()};box.appendChild(ad)}
-function prodToday(fid){if(sod(P.prodDay||0)!==sod(Date.now()))return 0;var pb=P.prodBy||{};if(fid)return Number(pb[fid])||0;return Object.keys(pb).reduce(function(t,k){return t+(Number(pb[k])||0)},0)}
+function bday(t){return sod((t||0)-2*3600e3)}
+function bToday(){return bday(Date.now())}
+function prodToday(fid){if(sod(P.prodDay||0)!==bToday())return 0;var pb=P.prodBy||{};if(fid)return Number(pb[fid])||0;return Object.keys(pb).reduce(function(t,k){return t+(Number(pb[k])||0)},0)}
 function prodTodayOld(){if(P.prodDay==null&&P.stock!=null){P.prodDay=sod(Date.now());P.prod=Number(P.stock)||0}return sod(P.prodDay||0)===sod(Date.now())?(Number(P.prod)||0):0}
-function soldToday(fid){var t=sod(Date.now());return sales.filter(function(s){return sod(s.createdAt||0)===t&&(!fid||flOf(s)===fid)}).reduce(function(a,s){return a+num(s.qty)},0)+archives.reduce(function(a,ar){return a+(ar.rows||[]).filter(function(r){return sod(r.d)===t&&(!fid||flOf({fl:r.fl})===fid)}).reduce(function(b,r){return b+num(r.q)},0)},0)}
+function soldToday(fid){var t=bToday();return sales.filter(function(s){return bday(s.createdAt||0)===t&&(!fid||flOf(s)===fid)}).reduce(function(a,s){return a+num(s.qty)},0)+archives.reduce(function(a,ar){return a+(ar.rows||[]).filter(function(r){return bday(r.d)===t&&(!fid||flOf({fl:r.fl})===fid)}).reduce(function(b,r){return b+num(r.q)},0)},0)}
 function ordersFor(day){return orders.filter(function(o){return o.status!=='done'&&(day===null?true:sod(o.delivery||0)===day)}).reduce(function(t,o){return t+num(o.qty)},0)}
-function rdOld(o){return !!(o&&o.status!=='todo'&&o.readyAt&&sod(o.readyAt)<sod(Date.now()))}
+function rdOld(o){return !!(o&&o.status!=='todo'&&o.readyAt&&bday(o.readyAt)<bToday())}
 function dueToday(fid){var t=sod(Date.now());return orders.filter(function(o){if(o.status==='done'||(fid&&flOf(o)!==fid))return false;return o.status==='ready'&&!rdOld(o)}).reduce(function(a,o){return a+num(o.qty)},0)}
 function fzOf(o){return Math.max(0,Math.round(num(o&&o.fzq))||0)}
-function soldPool(fid){var t=sod(Date.now()),ex={};orders.forEach(function(o){if(rdOld(o))ex[o.id]=1e9});return soldToday(fid)-sales.filter(function(s){return s.oid&&ex[s.oid]&&sod(s.createdAt||0)===t&&(!fid||flOf(s)===fid)}).reduce(function(a,s){return a+Math.min(num(s.qty),ex[s.oid])},0)}
+function soldPool(fid){var t=bToday(),ex={};orders.forEach(function(o){if(rdOld(o))ex[o.id]=1e9});return soldToday(fid)-sales.filter(function(s){return s.oid&&ex[s.oid]&&bday(s.createdAt||0)===t&&(!fid||flOf(s)===fid)}).reduce(function(a,s){return a+Math.min(num(s.qty),ex[s.oid])},0)}
 function sepOld(fid){return orders.filter(function(o){return o.status==='ready'&&(!fid||flOf(o)===fid)}).reduce(function(a,o){return a+(rdOld(o)?num(o.qty):0)},0)}
 function freeToday(fid){if(!fid)return fls().reduce(function(t,f){return t+Math.max(0,freeToday(f.id))},0);var h=Math.max(0,prodToday(fid)-soldPool(fid));return h-dueToday(fid)}
-function renderStock(){if(!$('#st1'))return;var pr=prodToday(),sd=soldPool(),dt=dueToday(),fr=freeToday();
-$('#sth').textContent='Produção de hoje ('+fd(Date.now())+')';
-$('#st1').textContent=String(pr);$('#st2').textContent=String(sd);$('#st4').textContent=String(dt);$('#st3').textContent=String(Math.max(0,fr));$('#st3').className=fr<0?'bad':fr>0?'good':'';
-var sf=$('#stf');sf.textContent='';var miss=[],rows=[];fls().forEach(function(f){var p1=prodToday(f.id),s1=soldPool(f.id),d1=dueToday(f.id),l1=Math.max(0,p1-s1)-d1;if(!p1&&!s1&&!d1)return;rows.push([f.name,p1,s1,d1,l1]);if(l1<0)miss.push((-l1)+' '+f.name)});
-if(rows.length){var tb=document.createElement('table');tb.className='stt';var hr=document.createElement('tr');['Sabor','Feitas','Vend.','Prontas','Livres'].forEach(function(h){var th=document.createElement('th');th.textContent=h;th.scope='col';hr.appendChild(th)});var th0=document.createElement('thead');th0.appendChild(hr);tb.appendChild(th0);var bd=document.createElement('tbody');
-rows.forEach(function(r){var tr=document.createElement('tr');r.slice(0,4).forEach(function(v){var td=document.createElement('td');td.textContent=String(v);tr.appendChild(td)});var tl=document.createElement('td');tl.className='lv '+(r[4]<0?'bad':r[4]>0?'good':'');tl.textContent=String(Math.max(0,r[4]));tr.appendChild(tl);bd.appendChild(tr)});tb.appendChild(bd);sf.appendChild(tb)}
+function bagNow(f){return Math.max(0,prodToday(f)-soldPool(f))}
+function bagAdd(f,d){if(sod(P.prodDay||0)!==bToday()){P.prodBy={}}P.prodDay=bToday();P.prodBy=Object.assign({},P.prodBy);P.prodBy[f]=Math.max(0,(Number(P.prodBy[f])||0)+Math.round(d));P.prod=prodToday()}
+function casaAdd(f,d){P.frz=Object.assign({},P.frz||{});P.frz[f]=Math.max(0,frz(f)+Math.round(d))}
+function stockSave(){saveNow();renderStock();try{showTotal();oTotal()}catch(e){}}
+function renderStock(){if(!$('#st1'))return;var bag=0,du=dueToday(),fr=freeToday();
+$('#sth').textContent='🎒 Na mochila hoje ('+fd(bToday())+')';
+var sf=$('#stf');sf.textContent='';var miss=[],rows=[];fls().forEach(function(f){var b1=bagNow(f.id),d1=dueToday(f.id),l1=b1-d1;bag+=b1;if(!b1&&!d1)return;rows.push([f.name.trim(),b1,d1,l1]);if(l1<0)miss.push((-l1)+' '+f.name.trim())});
+$('#st1').textContent=String(bag);$('#st4').textContent=String(du);$('#st3').textContent=String(Math.max(0,fr));$('#st3').className=fr>0?'good':'';
+if(rows.length){var tb=document.createElement('table');tb.className='stt';var hr=document.createElement('tr');['Sabor','Na mochila','Pedidos','Livres'].forEach(function(h){var th=document.createElement('th');th.textContent=h;th.scope='col';hr.appendChild(th)});var th0=document.createElement('thead');th0.appendChild(hr);tb.appendChild(th0);var bd=document.createElement('tbody');
+rows.forEach(function(r){var tr=document.createElement('tr');r.slice(0,3).forEach(function(v){var td=document.createElement('td');td.textContent=String(v);tr.appendChild(td)});var tl=document.createElement('td');tl.className='lv '+(r[3]<0?'bad':r[3]>0?'good':'');tl.textContent=r[3]<0?'falta '+(-r[3]):String(r[3]);tr.appendChild(tl);bd.appendChild(tr)});tb.appendChild(bd);sf.appendChild(tb)}
 var w=$('#stw');w.style.color='';w.style.fontWeight='';
-if(miss.length){w.textContent='Você marcou como pronto mais do que foi lançado na produção ('+miss.join(', ')+'). Se fez agora, lance com "+ Produzi".';w.style.color='var(--bad)';w.style.fontWeight='700'}
-else if(!pr&&!dt)w.textContent='Quando fizer ou trouxer garrafas para vender, escolha o sabor abaixo, digite a quantidade e toque em "+ Produzi".';
-else if(fr>0)w.textContent='Pode vender '+plural(fr,'garrafa','garrafas')+'. Os pedidos prontos já estão descontados.';
-else w.textContent=dt?'O que sobrou já está separado para pedidos prontos.':'Produção de hoje esgotada.';
-var so=sepOld(),xs=soldToday()-sd;$('#stn').textContent=(so?plural(so,'garrafa pronta','garrafas prontas')+' de dias anteriores esperando entrega, fora dessa conta.':'')+(xs?(so?' ':'')+plural(xs,'garrafa separada foi entregue','garrafas separadas foram entregues')+' hoje.':'');
-if(!stFl||!fls().some(function(f){return f.id===stFl}))stFl=(fls()[0]||{}).id;segFl($('#stseg'),stFl,function(id){stFl=id;renderStock()});renderFrz();renderBox();renderMade()}
+if(miss.length){w.textContent='Faltam na mochila para pedidos prontos: '+miss.join(', ')+'. Coloque na mochila ou lance em "Produzi hoje".';w.style.color='var(--bad)';w.style.fontWeight='700'}
+else if(!bag)w.textContent=soldToday()?'Mochila vazia: tudo vendido hoje.':'Mochila vazia. Ao sair para vender, escolha o sabor abaixo, digite a quantidade e toque em "Coloquei na mochila".';
+else if(fr>0)w.textContent='Pode vender '+plural(fr,'garrafa','garrafas')+'.'+(du?' '+(du===1?'1 está separada':du+' estão separadas')+' para pedidos.':'');
+else w.textContent='Tudo o que está na mochila é de pedidos. Não venda sem colocar mais.';
+var so=sepOld(),sv=soldToday();$('#stn').textContent='Vendidas hoje: '+sv+'.'+(so?' '+plural(so,'garrafa pronta','garrafas prontas')+' de dias anteriores esperando entrega, fora dessa conta.':'');
+var al=$('#stall');al.hidden=!(fr>0);al.textContent='Cheguei em casa: devolver '+(fr===1?'a garrafa livre':'as '+fr+' livres');
+if(!stFl||!fls().some(function(f){return f.id===stFl}))stFl=(fls()[0]||{}).id;segFl($('#stseg'),stFl,function(id){stFl=id;renderStock()},true);renderFrz();renderMade();renderBox()}
 var stFl=null;
-function setProd(v,fid,noInv){var fk=fid||stFl||(fls()[0]||{}).id,dlt=Math.max(0,Math.round(v))-prodToday(fk);if(dlt&&!noInv)invUse(dlt);if(sod(P.prodDay||0)!==sod(Date.now())){P.prodBy={}}P.prodDay=sod(Date.now());P.prodBy=Object.assign({},P.prodBy);P.prodBy[fid||stFl||(fls()[0]||{}).id]=Math.max(0,Math.round(v));P.prod=prodToday();saveNow();renderStock();showTotal();oTotal()}
+function setProd(v,fid,noInv){var fk=fid||stFl||(fls()[0]||{}).id,dlt=Math.max(0,Math.round(v))-prodToday(fk);if(dlt&&!noInv)invUse(dlt);if(sod(P.prodDay||0)!==bToday()){P.prodBy={}}P.prodDay=bToday();P.prodBy=Object.assign({},P.prodBy);P.prodBy[fid||stFl||(fls()[0]||{}).id]=Math.max(0,Math.round(v));P.prod=prodToday();saveNow();renderStock();showTotal();oTotal()}
 function renderSummary(){
 var g=0,tot=0,lu=0,lr=0,pix=0,card=0,pd=0,np=0,byF={};
 sales.forEach(function(s){
@@ -683,8 +703,8 @@ $('#wax').onclick=function(){$('#wabox').hidden=true};
 var sOk=false;
 function stockMsg(fid,want){var pr=prodToday(fid),sd=soldPool(fid),du=dueToday(fid),left=pr-sd,fr=left-du,nm=flName(fid);
 if(want<=fr)return null;
-if(pr===0)return ['Sem produção de '+nm+' hoje','Você ainda não lançou nenhuma garrafa de '+nm+' na produção de hoje.'+(du?' E há '+du+' separada(s) para pedidos prontos.':'')];
-if(left<=0)return ['Acabou o '+nm,'As '+pr+' garrafas de '+nm+' de hoje já foram vendidas.'];
+if(pr===0)return ['Sem '+nm+' na mochila','Você não colocou nenhuma garrafa de '+nm+' na mochila hoje.'+(du?' E há '+du+' separada(s) para pedidos prontos.':'')];
+if(left<=0)return ['Acabou o '+nm,'As '+pr+' garrafas de '+nm+' da mochila já foram vendidas.'];
 if(fr<=0)return ['Garrafa separada','As '+left+' garrafa(s) de '+nm+' que sobraram estão separadas para pedidos prontos ('+du+'). Se vender, vai faltar para algum pedido.'];
 return ['Estoque insuficiente','Só tem '+fr+' garrafa(s) de '+nm+' livre(s) para vender'+(du?' ('+du+' separada(s) para pedidos prontos)':'')+', e você está vendendo '+want+'.']}
 $('#swok').onclick=function(){sOk=true;$('#swarn').hidden=true;$('#add').click()};
@@ -798,12 +818,12 @@ if(o.paid)return t+'\n\nPagamento de '+brl(v)+' já recebido. Muito obrigado pel
 if(o.method==='cartao')return t+'\n\nValor: '+brl(v)+' no cartão. Muito obrigado pela preferência!';
 t+='\n\nValor: '+brl(v)+(o.method==='fiado'?' (pagamento dia '+fd(o.due)+')':'')+'.';
 return t+'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(v)}
-function freeReady(o){if(o.status!=='ready')return 0;var t=sod(Date.now());if(o.readyAt&&sod(o.readyAt)>=t)return 0;
+function freeReady(o){if(o.status!=='ready')return 0;var t=bToday();if(o.readyAt&&bday(o.readyAt)>=t)return 0;
 var q=Math.max(1,Math.round(num(o.qty))||1),fid=flOf(o);setProd(prodToday(fid)+q,fid,true);return q}
-function takeFrz(x){var q=Math.max(1,Math.round(num(x.qty))||1),f=flOf(x),h=frz(f),t=Math.min(h,q);if(t){P.frz=Object.assign({},P.frz||{});P.frz[f]=h-t}return t}
-function markReady(list){var now=Date.now(),mv={},n=0;list.forEach(function(x){if(x.status!=='todo')return;var t=takeFrz(x);if(t){mv[flOf(x)]=(mv[flOf(x)]||0)+t;n+=t}updOrder(x,{status:'ready',readyAt:now,fzq:t||null})});
-if(n){saveNow();renderStock();setONote('🧊 '+plural(n,'garrafa saiu','garrafas saíram')+' do freezer e '+(n===1?'foi descontada':'foram descontadas')+' também na Produção de hoje (Prontas).')}}
-function unreadyOne(x){if(x.status!=='ready')return 0;if(rdOld(x))return freeReady(x);var t=fzOf(x);if(t){var f=flOf(x);P.frz=Object.assign({},P.frz||{});P.frz[f]=frz(f)+t;saveNow();renderStock()}return 0}
+function allocReady(x,r){var f=flOf(x),q=Math.max(1,Math.round(num(x.qty))||1);r=r||{};var fr=Math.max(0,freeToday(f)-(r[f]||0)),fromBag=Math.min(q,fr),t=Math.min(q-fromBag,frz(f));if(t){casaAdd(f,-t);bagAdd(f,t)}r[f]=(r[f]||0)+q;return t}
+function markReady(list){var now=Date.now(),r={},n=0;list.forEach(function(x){if(x.status!=='todo')return;var t=allocReady(x,r);n+=t;updOrder(x,{status:'ready',readyAt:now,fzq:t||null,fzm:t?1:null})});
+if(n){saveNow();renderStock();setONote('🎒 '+plural(n,'garrafa saiu','garrafas saíram')+' de casa e '+(n===1?'foi':'foram')+' para a mochila, separada'+(n===1?'':'s')+' para o pedido.')}}
+function unreadyOne(x){if(x.status!=='ready')return 0;if(rdOld(x))return freeReady(x);var t=fzOf(x),f=flOf(x);if(t){if(x.fzm){var bk=Math.min(t,prodToday(f));bagAdd(f,-bk);casaAdd(f,bk)}else casaAdd(f,t);saveNow();renderStock()}return 0}
 function toastO(q){var t=$('#otv');if(t){t.textContent='✔ '+q+(q===1?' garrafa separada voltou':' garrafas separadas voltaram')+' para o estoque de hoje.';setTimeout(oTotal,3500)}}
 function oEditor(o){
 var inp=function(v,lab,mode){var e=document.createElement('input');e.value=v==null?'':v;e.setAttribute('aria-label',lab);if(mode)e.inputMode=mode;return e};
@@ -822,8 +842,8 @@ var pl=el('label','ck');pl.style.cssText='display:flex;align-items:center;gap:10
 var a=el('div','acts');a.style.marginTop='12px';
 var sv=el('button','btn small','Salvar correções');sv.onclick=function(){
 var mm=m.value,pd=pc.checked;if(pd&&mm==='fiado')mm='pix';var nd=fromIso(dt.value),stv=o.status!=='done'?ssel.value:o.status,back=0;
-var fzu={};if(o.status==='ready'&&(stv==='todo'||sod(nd)>sod(o.delivery||0))){back=unreadyOne(o);stv='todo';fzu={fzq:null}}
-else if(o.status==='todo'&&stv==='ready'){var tk=takeFrz(o);fzu={fzq:tk||null};if(tk)saveNow()}
+var fzu={};if(o.status==='ready'&&(stv==='todo'||sod(nd)>sod(o.delivery||0))){back=unreadyOne(o);stv='todo';fzu={fzq:null,fzm:null}}
+else if(o.status==='todo'&&stv==='ready'){var tk=allocReady(o,{});fzu={fzq:tk||null,fzm:tk?1:null};if(tk)saveNow()}
 if(back)toastO(back);
 updOrder(o,Object.assign(fzu,o.status!=='done'?{status:stv,readyAt:stv==='ready'?(o.readyAt||Date.now()):null}:{},{fl:fsel.value,name:n.value.trim()||o.name,phone:ph.value.trim(),qty:Math.max(1,Math.round(num(q.value))||1),delivery:fromIso(dt.value),method:mm,due:mm==='fiado'&&!pd?fromIso(d.value):null,addr:ad.value.trim(),note:nt.value.trim(),paid:pd,paidAt:pd?(o.paidAt||Date.now()):null}));oEdit=null;renderOrders()};
 var cc=el('button','btn ghost small','Cancelar');cc.onclick=function(){oEdit=null;renderOrders()};
@@ -894,7 +914,7 @@ var a=el('div','acts');a.style.marginTop='8px';
 var open=L.filter(function(x){return x.status!=='done'});
 if(open.some(function(x){return !x.paid})){var bp=el('button','btn small ghost','Já pagou');bp.onclick=function(){open.forEach(function(x){if(!x.paid)updOrder(x,{paid:true,paidAt:Date.now(),method:x.method==='fiado'?'pix':x.method,due:null})})};a.appendChild(bp)}
 if(open.some(function(x){return x.status==='todo'})){var b1=el('button','btn small','Marcar pronto');b1.onclick=function(){markReady(open)};a.appendChild(b1)}
-if(open.some(function(x){return x.status==='ready'})){var bu=el('button','btn ghost small','Voltar para a fazer');bu.onclick=function(){var back=0;open.forEach(function(x){if(x.status==='ready'){back+=unreadyOne(x);updOrder(x,{status:'todo',readyAt:null,fzq:null})}});if(back)toastO(back)};a.appendChild(bu)}
+if(open.some(function(x){return x.status==='ready'})){var bu=el('button','btn ghost small','Voltar para a fazer');bu.onclick=function(){var back=0;open.forEach(function(x){if(x.status==='ready'){back+=unreadyOne(x);updOrder(x,{status:'todo',readyAt:null,fzq:null,fzm:null})}});if(back)toastO(back)};a.appendChild(bu)}
 if(open.length){var b2=el('button','btn small','Entregue');b2.onclick=function(){deliverAll(open,b2)};a.appendChild(b2)}
 var dg=waNum(o);var w=waLink(el('a','btn small ghost','WhatsApp'),dg,gMsg(L));a.appendChild(w);
 if(oad){var mp=el('a','btn small ghost','Mapa');mp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(oad);mp.target='_blank';mp.rel='noopener';a.appendChild(mp)}
@@ -1010,21 +1030,22 @@ Promise.resolve(window.claude&&claude.use?claude.use('downloads'):null).then(fun
 if(d)return d.save({filename:name,data:blob}).then(function(){$('#xs').textContent='Planilha de '+mlabel(k)+' pronta ('+rows.length+' vendas).'});
 var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();$('#xs').textContent='Planilha baixada.'}).catch(function(e){$('#xs').textContent=e&&e.code==='dismissed'?'Download cancelado.':'Não foi possível baixar agora. Tente de novo.'})};
 fillMonths();
-$('#stadd').onclick=function(){var q=Math.round(num($('#stq').value));if(!q){$('#stq').focus();return}madeAdd(stFl,q);setProd(prodToday(stFl)+q,stFl);$('#stq').value=''};
-$('#stset').onclick=function(){var v=$('#stq').value.trim();if(v===''){$('#stq').focus();$('#stw').textContent='Digite quantas garrafas desse sabor você produziu hoje no total e toque em "Corrigir".';return}var nv=Math.max(0,parseInt(v,10)||0);madeAdd(stFl,nv-prodToday(stFl));setProd(nv,stFl);$('#stq').value=''};
+function stQty(){var q=Math.round(num($('#stq').value));if(!q){$('#stq').focus();return 0}return q}
+function stSay(t){var w=$('#stw');w.textContent=t;w.style.color='var(--bad)';w.style.fontWeight='700'}
+$('#stadd').onclick=function(){var q=stQty();if(!q)return;var h=frz(stFl);if(q>h){stSay('Em casa só tem '+plural(h,'garrafa','garrafas')+' de '+flName(stFl).trim()+'. Se fez agora, lance em "Produzi hoje" e marque "Já vão direto para a mochila".');return}casaAdd(stFl,-q);bagAdd(stFl,q);$('#stq').value='';stockSave()};
+$('#stback').onclick=function(){var q=stQty();if(!q)return;var lf=freeToday(stFl);if(q>lf){stSay('Na mochila só tem '+plural(Math.max(0,lf),'garrafa livre','garrafas livres')+' de '+flName(stFl).trim()+'. As separadas para pedidos não voltam.');return}bagAdd(stFl,-q);casaAdd(stFl,q);$('#stq').value='';stockSave()};
+$('#stset').onclick=function(){var v=$('#stq').value.trim();if(v===''){$('#stq').focus();stSay('Digite quantas garrafas de '+flName(stFl).trim()+' estão na mochila agora (contando as de pedidos) e toque em "Corrigir".');return}var nv=Math.max(0,parseInt(v,10)||0);bagAdd(stFl,nv-bagNow(stFl));$('#stq').value='';stockSave()};
+$('#stall').onclick=function(){if(Date.now()-(window.__ct||0)<700)return;window.__ct=Date.now();var n=0;fls().forEach(function(f){var l=freeToday(f.id);if(l>0){bagAdd(f.id,-l);casaAdd(f.id,l);n+=l}});if(n){stockSave();var w=$('#stw');w.style.color='';w.textContent='✔ '+plural(n,'garrafa voltou','garrafas voltaram')+' para casa.'}};
 var fzFl=null;
 function frz(fid){var z=P.frz||{};if(fid)return Math.max(0,Number(z[fid])||0);return Object.keys(z).reduce(function(t,k){return t+Math.max(0,Number(z[k])||0)},0)}
 function setFrz(v,fid){P.frz=Object.assign({},P.frz||{});P.frz[fid]=Math.max(0,Math.round(v));saveNow();renderStock()}
-function renderFrz(){if(!$('#fz1'))return;var tm=sod(Date.now())+864e5,need={};orders.forEach(function(o){if(o.status!=='todo')return;var d=sod(o.delivery||0);if(d>=tm&&d<tm+864e5){var k=flOf(o);need[k]=(need[k]||0)+num(o.qty)}});
-var tn=0,miss=0,box=$('#fzf');box.textContent='';fls().forEach(function(f){var q=frz(f.id),n=need[f.id]||0;tn+=n;var m=Math.max(0,n-q);miss+=m;if(!q&&!n)return;var rw=el('div','');rw.appendChild(el('b','',f.name));rw.appendChild(el('span',m?'bad':'',q+' no freezer'+(n?' · amanhã '+n+(m?' · falta '+m:' ✓'):'')));box.appendChild(rw)});
+function renderFrz(){if(!$('#fz1'))return;var tm=bToday()+864e5,need={};orders.forEach(function(o){if(o.status!=='todo')return;var d=sod(o.delivery||0);if(d>=tm&&d<tm+864e5){var k=flOf(o);need[k]=(need[k]||0)+num(o.qty)}});
+var tn=0,miss=0,box=$('#fzf');box.textContent='';fls().forEach(function(f){var q=frz(f.id),n=need[f.id]||0;tn+=n;var m=Math.max(0,n-q);miss+=m;if(!q&&!n)return;var rw=el('div','');rw.appendChild(el('b','',f.name));rw.appendChild(el('span',m?'bad':'',q+' em casa'+(n?' · amanhã '+n+(m?' · falta '+m:' ✓'):'')));box.appendChild(rw)});
 $('#fz1').textContent=String(frz());$('#fz2').textContent=String(tn);$('#fz3').textContent=String(miss);$('#fz3').className=miss?'bad':tn?'good':'';
-$('#fzw').textContent=frz()||tn?(miss?'Para os pedidos de amanhã ('+fd(tm)+') ainda falta fazer '+plural(miss,'garrafa','garrafas')+'.':tn?'O freezer já cobre os pedidos de amanhã.':''):'Digite quantas garrafas você tem no freezer, escolha o sabor e toque em "Corrigir".';
+$('#fzw').textContent=frz()||tn?(miss?'Para os pedidos de amanhã ('+fd(tm)+') ainda falta fazer '+plural(miss,'garrafa','garrafas')+'.':tn?'O que tem em casa já cobre os pedidos de amanhã.':''):'Nada em casa. Quando fizer garrafas, lance em "Produzi hoje" que elas aparecem aqui.';
 if(!fzFl||!fls().some(function(f){return f.id===fzFl}))fzFl=(fls()[0]||{}).id;segFl($('#fzseg'),fzFl,function(id){fzFl=id;renderFrz()},true)}
 function fzQty(){var q=Math.round(num($('#fzq').value));if(!q){$('#fzq').focus();return 0}return q}
-$('#fzadd').onclick=function(){var q=fzQty();if(!q)return;invUse(q);madeAdd(fzFl,q);setFrz(frz(fzFl)+q,fzFl);$('#fzq').value=''};
-$('#fzset').onclick=function(){var v=$('#fzq').value.trim();if(v===''){$('#fzq').focus();$('#fzw').textContent='Digite quantas garrafas desse sabor tem no freezer agora e toque em "Corrigir".';return}setFrz(parseInt(v,10)||0,fzFl);$('#fzq').value=''};
-$('#fztake').onclick=function(){var q=fzQty();if(!q)return;var h=frz(fzFl);if(q>h){$('#fzw').textContent='No freezer só tem '+plural(h,'garrafa','garrafas')+' de '+flName(fzFl)+'.';return}P.frz=Object.assign({},P.frz||{});P.frz[fzFl]=h-q;setProd(prodToday(fzFl)+q,fzFl,true);$('#fzq').value=''};
-$('#fzback').onclick=function(){var q=fzQty();if(!q)return;var lf=freeToday(fzFl);if(q>lf){$('#fzw').textContent='Da produção de hoje de '+flName(fzFl)+' estão livres só '+plural(Math.max(0,lf),'garrafa','garrafas')+'.';return}P.frz=Object.assign({},P.frz||{});P.frz[fzFl]=frz(fzFl)+q;setProd(prodToday(fzFl)-q,fzFl,true);$('#fzq').value=''};
+$('#fzset').onclick=function(){var v=$('#fzq').value.trim();if(v===''){$('#fzq').focus();$('#fzw').textContent='Digite quantas garrafas de '+flName(fzFl).trim()+' tem em casa agora e toque em "Corrigir quantidade em casa".';return}setFrz(parseInt(v,10)||0,fzFl);$('#fzq').value=''};
 var BOX_SEED=[{d:new Date(2026,10,22).getTime(),v:140},{d:new Date(2026,10,26).getTime(),v:145},{d:new Date(2026,11,2).getTime(),v:145}];
 function boxes(){var b=Array.isArray(P.boxes)&&P.boxes.length?P.boxes:BOX_SEED;return b.slice().sort(function(x,y){return x.d-y.d})}
 function boxStats(){var b=boxes(),rows=liteRows();return b.map(function(x,i){var end=i+1<b.length?b[i+1].d:Infinity,q=0,vv=0;rows.forEach(function(r){if(r.t>=x.d&&r.t<end){q+=r.q;vv+=r.v}});return {d:x.d,v:num(x.v),q:q,rev:vv,end:end,cur:i===b.length-1}})}
@@ -1043,13 +1064,21 @@ $('#bxundo').onclick=function(){var b=boxes();if(b.length<2)return;var x=b[b.len
 function confirmTwice(btn,msg){if(btn.__arm&&Date.now()-btn.__arm<4000){btn.__arm=0;btn.textContent='Desfazer última abertura';return true}btn.__arm=Date.now();btn.textContent=msg;setTimeout(function(){if(btn.__arm){btn.__arm=0;btn.textContent='Desfazer última abertura'}},4000);return false}
 function madeDay(t){return iso((t||Date.now())-2*3600e3)}
 function madeAdd(fid,q){q=Math.round(q)||0;if(!q||!fid)return;var k=madeDay(),m=Object.assign({},P.made||{}),d=Object.assign({},m[k]||{});d[fid]=Math.max(0,(Number(d[fid])||0)+q);m[k]=d;var ks=Object.keys(m).sort();while(ks.length>60)delete m[ks.shift()];P.made=m}
-function renderMade(){var h=$('#mkh');if(!h)return;h.textContent='';var m=P.made||{},ks=Object.keys(m).sort().reverse().slice(0,7);var tot=function(k){return Object.keys(m[k]||{}).reduce(function(t,f){return t+(Number(m[k][f])||0)},0)};
-var hk=madeDay(),ht=tot(hk);h.appendChild(el('b','','Feitas hoje ('+hk.slice(8,10)+'/'+hk.slice(5,7)+'): '+plural(ht,'garrafa','garrafas')));
-var det=function(k){return fls().filter(function(f){return (Number((m[k]||{})[f.id])||0)>0}).map(function(f){return m[k][f.id]+' '+f.name.trim()}).join(', ')};
-if(ht)h.appendChild(el('p','sub',det(hk)));
-var old=ks.filter(function(k){return k!==hk&&tot(k)>0});if(old.length){var tb=document.createElement('table');tb.className='stt';var hr=document.createElement('tr');['Dia','Feitas','Sabores'].forEach(function(t){var th=document.createElement('th');th.scope='col';th.textContent=t;hr.appendChild(th)});var th0=document.createElement('thead');th0.appendChild(hr);tb.appendChild(th0);var bd=document.createElement('tbody');
-old.forEach(function(k){var tr=document.createElement('tr');[k.slice(8,10)+'/'+k.slice(5,7),String(tot(k)),det(k)].forEach(function(v,i){var td=document.createElement('td');td.textContent=v;if(i===2){td.style.fontWeight='400';td.style.fontSize='13px';td.style.textAlign='left'}tr.appendChild(td)});bd.appendChild(tr)});tb.appendChild(bd);h.appendChild(tb)}
-h.appendChild(el('p','sub','Conta o que você lança em "+ Guardei" e "+ Produzi". O que for feito até as 2h da manhã entra no dia anterior.'))}
+function madeTot(k){var d=(P.made||{})[k]||{};return Object.keys(d).reduce(function(t,f){return t+(Number(d[f])||0)},0)}
+function madeOf(k,f){return Number(((P.made||{})[k]||{})[f])||0}
+var mkFl=null;
+function renderMade(){if(!$('#mk1'))return;var m=P.made||{},hk=madeDay(),yk=iso(bToday()-864e5+12*3600e3),ht=madeTot(hk);
+var w7=0;for(var i=0;i<7;i++)w7+=madeTot(iso(bToday()-i*864e5+12*3600e3));
+$('#mkt').textContent='🍇 Produzi hoje ('+hk.slice(8,10)+'/'+hk.slice(5,7)+')';$('#mk1').textContent=String(ht);$('#mk2').textContent=String(madeTot(yk));$('#mk3').textContent=String(w7);
+var det=function(k){return fls().filter(function(f){return madeOf(k,f.id)>0}).map(function(f){return madeOf(k,f.id)+' '+f.name.trim()}).join(', ')};
+$('#mkd').textContent=ht?'Hoje: '+det(hk)+'.':'Nada lançado hoje ainda.';
+var h=$('#mkh');h.textContent='';var ks=Object.keys(m).sort().reverse().filter(function(k){return k!==hk&&madeTot(k)>0}).slice(0,7);
+if(ks.length){var lb=el('b','','Últimos dias');lb.style.cssText='display:block;margin-top:14px';h.appendChild(lb);var tb=document.createElement('table');tb.className='stt';var hr=document.createElement('tr');['Dia','Feitas','Sabores'].forEach(function(t,i){var th=document.createElement('th');th.scope='col';th.textContent=t;if(i===2)th.style.textAlign='left';hr.appendChild(th)});var th0=document.createElement('thead');th0.appendChild(hr);tb.appendChild(th0);var bd=document.createElement('tbody');
+ks.forEach(function(k){var tr=document.createElement('tr');[k.slice(8,10)+'/'+k.slice(5,7),String(madeTot(k)),det(k)].forEach(function(v,i){var td=document.createElement('td');td.textContent=v;if(i===2){td.style.fontWeight='400';td.style.fontSize='13px';td.style.textAlign='left'}tr.appendChild(td)});bd.appendChild(tr)});tb.appendChild(bd);h.appendChild(tb)}
+h.appendChild(el('p','sub','O que você fizer até as 2h da manhã conta no dia anterior.'));
+if(!mkFl||!fls().some(function(f){return f.id===mkFl}))mkFl=(fls()[0]||{}).id;segFl($('#mkseg'),mkFl,function(id){mkFl=id;renderMade()})}
+$('#mkadd').onclick=function(){var q=Math.round(num($('#mkq').value));if(!q){$('#mkq').focus();return}invUse(q);madeAdd(mkFl,q);var bg=$('#mkbag').checked;if(bg)bagAdd(mkFl,q);else casaAdd(mkFl,q);$('#mkq').value='';stockSave();$('#mkd').textContent='✔ '+plural(q,'garrafa','garrafas')+' de '+flName(mkFl).trim()+' '+(bg?'na mochila':'guardada'+(q===1?'':'s')+' em casa')+'. Hoje: '+fls().filter(function(f){return madeOf(madeDay(),f.id)>0}).map(function(f){return madeOf(madeDay(),f.id)+' '+f.name.trim()}).join(', ')+'.'};
+$('#mkset').onclick=function(){var v=$('#mkq').value.trim();if(v===''){$('#mkq').focus();$('#mkd').textContent='Digite o total certo de '+flName(mkFl).trim()+' feito hoje e toque em "Corrigir". Isso muda só a conta do dia; o estoque se corrige nos cartões da mochila e de casa.';return}var nv=Math.max(0,parseInt(v,10)||0);madeAdd(mkFl,nv-madeOf(madeDay(),mkFl));$('#mkq').value='';saveNow();renderMade()};
 var nfl=null,onfl=null,ofq={};
 function renderOfQty(){var box=$('#ofseg');if(!box)return;box.textContent='';var ids=fls().map(function(f){return f.id});
 Object.keys(ofq).forEach(function(k){if(ids.indexOf(k)<0)delete ofq[k]});
@@ -1270,7 +1299,7 @@ var rp=0,rc=0;sales.forEach(function(x){if(!x.paid)return;var pd=sod(x.paidAt||x
 L.push('');L.push('Recebido: '+brl(rp+rc)+' (Pix '+brl(rp)+' · cartão '+brl(rc)+')');
 var op=sd.filter(pend).reduce(function(t,x){return t+val(x)},0);if(op)L.push('Vendido e ainda não pago: '+brl(op));
 L.push('A receber no total: '+brl(sales.filter(pend).reduce(function(t,x){return t+val(x)},0)));
-if(isT){var pr=prodToday(),so=soldToday();if(pr){L.push('');L.push('Produzido: '+plural(pr,'garrafa','garrafas')+' · vendido: '+so);var sob=pr-so;if(sob>0)L.push('Sobraram '+plural(sob,'garrafa','garrafas')+(dueToday()?' ('+dueToday()+' separadas para pedidos prontos)':''))}}
+if(isT){var mk=madeTot(madeDay()),pr=prodToday(),so=soldToday();if(mk||pr)L.push('');if(mk)L.push('Feitas hoje: '+plural(mk,'garrafa','garrafas'));if(pr){L.push('Na mochila: levei '+pr+' · vendidas '+so);var sob=freeToday();if(sob>0)L.push('Sobraram '+plural(sob,'garrafa livre','garrafas livres')+(dueToday()?' ('+dueToday()+' separadas para pedidos)':''))}L.push('Em casa: '+plural(frz(),'garrafa','garrafas'))}
 var gx=expenses.filter(function(e){return sod(e.date||e.createdAt||0)===day}).reduce(function(t,e){return t+num(e.v)},0);if(gx)L.push('Gastos do dia: '+brl(gx));
 var de=orders.filter(function(o){return o.status==='done'&&sod(o.deliveredAt||0)===day}).reduce(function(t,o){return t+num(o.qty)},0);if(de)L.push('Pedidos entregues: '+plural(de,'garrafa','garrafas'));
 var nx={},nq=0;orders.forEach(function(o){if(o.status==='done')return;if(sod(o.delivery||0)!==next)return;nq+=num(o.qty);var n=flName(flOf(o));nx[n]=(nx[n]||0)+num(o.qty)});
@@ -1340,7 +1369,7 @@ S.home.appendChild(q);
 var td=$('#todayc');if(td)S.home.appendChild(td);var ia=$('#invalc');if(ia)S.home.appendChild(ia);
 var cob=$('#cob');if(cob)S.home.appendChild(cob);
 var hp=$('#hprodc');if(hp)S.home.appendChild(hp);
-var prod=card('#sth');if(prod)S.home.appendChild(prod);var frzc=card('#fz1');if(frzc)S.home.appendChild(frzc);var bxc=card('#bx1');if(bxc)S.home.appendChild(bxc);
+var prod=card('#sth');if(prod)S.home.appendChild(prod);var frzc=card('#fz1');if(frzc)S.home.appendChild(frzc);var mkc=card('#mk1');if(mkc)S.home.appendChild(mkc);var bxc=card('#bx1');if(bxc)S.home.appendChild(bxc);
 ['#cobn','#notif'].forEach(function(id){var e=$(id);if(e)S.home.appendChild(e)});
 // Vender
 var sell=card('#cn');if(sell)S.sell.appendChild(sell);
