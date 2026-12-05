@@ -247,7 +247,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="card" id="linkc"><h2>Link de pedidos</h2><p class="sub" style="margin:0 0 8px">Mande este link para os clientes. Eles escolhem os sabores, a data e o pagamento (Pix ou cartão), e o pedido aparece sozinho na aba Pedidos.</p>
 <div class="calcnote" id="linku" style="word-break:break-all;font-weight:700"></div>
 <div class="acts" style="margin-top:8px"><button class="btn small" id="linkcp" type="button">Copiar link</button><a class="btn small ghost" id="linkwa" target="_blank" rel="noopener">Mandar no WhatsApp / Status</a><a class="btn small ghost" id="linkop" target="_blank" rel="noopener">Abrir</a></div>
-<p class="sub" style="margin:8px 0 0">Para tirar um sabor do link, vá em Mais → Receitas → Sabores e desmarque "Aparece no link de pedidos".</p></div>
+<p class="sub" style="margin:8px 0 0">Para tirar um sabor do link, vá em Mais → Receitas → Sabores e desmarque "Aparece no link de pedidos". Lá também dá para colocar a foto e a descrição de cada sabor.</p>
+<label for="lkzap">Seu WhatsApp (o cliente manda o comprovante do Pix)</label><input id="lkzap" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000">
+<label for="lkmp">Mercado Pago: chave pública (Public Key)</label><input id="lkmp" placeholder="APP_USR-..." autocapitalize="none" autocorrect="off" spellcheck="false">
+<p class="sub" id="lkmpw" style="margin:6px 0 0"></p></div>
 <div class="card" id="bulkc"><h2>Mensagem para vários clientes</h2>
 <p class="sub" style="margin:0 0 10px">Escreva a mensagem, marque os clientes e toque em <b>Começar envio</b>. O WhatsApp abre um cliente por vez: você envia, volta aqui e toca no próximo. Use <b>{nome}</b> para colocar o primeiro nome de cada um.</p>
 <div class="chips" id="bkpre" style="flex-wrap:wrap"></div>
@@ -338,6 +341,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="row"><div><label for="pfpx">Preço deste sabor no Pix</label><input id="pfpx" inputmode="decimal"></div><div><label for="pfcd">No cartão</label><input id="pfcd" inputmode="decimal"></div></div>
 <p class="sub" style="margin:6px 0 0">Deixe vazio para usar o preço padrão (em "Seus preços").</p>
 <label class="ck" style="display:flex;align-items:center;gap:10px;margin:12px 0 0;color:var(--ink)"><input type="checkbox" id="pfon" style="width:22px;height:22px;flex:none"> Aparece no link de pedidos</label>
+<label for="pfdesc">Descrição no link de pedidos</label><input id="pfdesc" maxlength="120" placeholder="Ex.: açaí cremoso batido com Leite Ninho">
+<label>Foto no link de pedidos</label>
+<div class="row" style="align-items:center;gap:12px"><div id="pfimgbox" style="width:88px;height:88px;border-radius:16px;border:1px solid var(--line);background:var(--bg);flex:none;overflow:hidden;display:grid;place-items:center;font-size:34px">🍇</div>
+<div style="flex:1;min-width:0"><label class="btn small" for="pffile" style="display:flex;margin:0;cursor:pointer;justify-content:center;align-items:center">📷 Escolher foto</label><input type="file" id="pffile" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
+<button class="btn ghost small" id="pfimgdel" type="button" style="margin-top:8px;width:100%">Tirar foto</button></div></div>
+<p class="sub" id="pfimgw" style="margin:6px 0 0">Use uma foto bem iluminada da garrafa. O app diminui a foto sozinho antes de enviar.</p>
 </div>
 <div class="card" id="shopc"><h2>Lista de compras</h2><p class="sub" style="margin:0 0 8px">Quantas garrafas você vai fazer? O app calcula o que comprar pela receita de cada sabor.</p>
 <div class="acts" style="margin-bottom:6px"><button class="btn small" id="shoph" type="button">Pedidos de hoje</button><button class="btn ghost small" id="shopa" type="button">Pedidos de amanhã</button><button class="btn ghost small" id="shopz" type="button">Zerar</button></div>
@@ -904,7 +913,7 @@ nm.appendChild(el('b','',o.name||'Cliente'));
 var chips=el('div','');L.forEach(function(x){chips.appendChild(el('span','chipq',x.qty+'× '+flName(flOf(x))+(L.length>1&&x.status==='ready'?' ✓':'')))});nm.appendChild(chips);
 var tq=L.reduce(function(t,x){return t+num(x.qty)},0),tv=L.reduce(function(t,x){return t+num(x.qty)*unitP(flOf(x),x.method)},0);
 var pays=L.map(function(x){return x.paid?'Já pago ('+(x.method==='cartao'?'cartão':'Pix')+')':x.method==='cartao'?'Cartão':x.method==='fiado'?'Paga dia '+fd(x.due):'Pix'});var pay=pays.every(function(p){return p===pays[0]})?pays[0]:'pagamentos diferentes';
-var oad=(L.filter(function(x){return x.addr})[0]||{}).addr||'';nm.appendChild(el('div','meta',tq+(tq===1?' garrafa':' garrafas')+' · '+brl(tv)+' · '+pay+(L.some(function(x){return x.source==='link'})?' · 🔗 pedido pelo link':'')+(oad?'\n📍 '+oad:'')+(o.note?'\n'+o.note:'')));
+var oad=(L.filter(function(x){return x.addr})[0]||{}).addr||'';nm.appendChild(el('div','meta',tq+(tq===1?' garrafa':' garrafas')+' · '+brl(tv)+' · '+pay+(L.some(function(x){return x.source==='link'})?' · 🔗 pedido pelo link':'')+(L.some(function(x){return x.mpStatus==='approved'})?' · 💳 pago no cartão pelo site':L.some(function(x){return x.mpStatus==='in_process'||x.mpStatus==='pending'})?' · 💳 cartão em análise':L.some(function(x){return x.mpStatus==='rejected'||x.mpStatus==='cancelled'})?' · ⚠️ cartão recusado':'')+(oad?'\n📍 '+oad:'')+(o.note?'\n'+o.note:'')));
 h.appendChild(nm);
 var dl=sod(o.delivery||Date.now()),when=dl<today?'Atrasado ('+fd(dl)+')':dl===today?'Entrega hoje':dl===today+864e5?'Entrega amanhã':'Entrega '+fd(dl);
 var allDone=L.every(function(x){return x.status==='done'}),allReady=L.every(function(x){return x.status==='ready'}),someReady=L.some(function(x){return x.status==='ready'});
@@ -1148,7 +1157,14 @@ function plural(n,a,b){return n+' '+(n===1?a:b)}
 
 /* --- preço de cada sabor (Receitas > Sabores) --- */
 function fillFlPrice(){var f=fls()[P.cf];if(!f||!$('#pfpx'))return;$('#pfon').checked=!f.off;$('#pfpx').value=num(f.pix)?String(f.pix).replace('.',','):'';$('#pfcd').value=num(f.card)?String(f.card).replace('.',','):'';
-$('#pfpx').placeholder='Padrão '+brl(num(P.pix));$('#pfcd').placeholder='Padrão '+brl(num(P.card))}
+$('#pfpx').placeholder='Padrão '+brl(num(P.pix));$('#pfcd').placeholder='Padrão '+brl(num(P.card));
+if(document.activeElement!==$('#pfdesc'))$('#pfdesc').value=f.desc||'';var bx=$('#pfimgbox');bx.textContent='';if(f.img){var im=document.createElement('img');im.src=f.img;im.alt='Foto de '+f.name;im.style.cssText='width:100%;height:100%;object-fit:cover';bx.appendChild(im)}else bx.textContent='🍇';$('#pfimgdel').hidden=!f.img}
+function shrinkImg(file,max){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Não deu para ler a foto.'))},'image/jpeg',0.84)};im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Não deu para abrir essa foto. Tente outra.'))};im.src=u})}
+if($('#pfdesc'))$('#pfdesc').oninput=function(){var f=fls()[P.cf];if(!f)return;var v=this.value.trim();if(v)f.desc=v;else delete f.desc;saveP()};
+if($('#pffile'))$('#pffile').onchange=function(){var inp=this,file=inp.files&&inp.files[0],f=fls()[P.cf],w=$('#pfimgw');if(!file||!f)return;var st=null;try{st=window.parent.batidaStorage}catch(e){}
+if(!st){w.textContent='Para enviar fotos, abra o app pelo endereço normal (com login).';return}if(!navigator.onLine){w.textContent='Sem internet. Conecte para enviar a foto.';return}
+w.textContent='Enviando foto…';shrinkImg(file,900).then(function(b){return st.upload(b,f.id+'-'+Date.now()+'.jpg')}).then(function(url){f.img=url;saveNow();fillFlPrice();w.textContent='✔ Foto salva. Ela já aparece no link de pedidos.';inp.value=''},function(e){w.textContent='Não deu para enviar: '+(e&&e.message||e);inp.value=''})};
+if($('#pfimgdel'))$('#pfimgdel').onclick=function(){var f=fls()[P.cf];if(!f)return;delete f.img;saveNow();fillFlPrice();$('#pfimgw').textContent='Foto tirada. No link aparece o desenho da uva.'};
 if($('#pfon'))$('#pfon').onchange=function(){var f=fls()[P.cf];if(!f)return;if(this.checked)delete f.off;else f.off=true;saveP()};
 ['pfpx','pfcd'].forEach(function(id){var i=$('#'+id);if(!i)return;i.oninput=function(){var f=fls()[P.cf];if(!f)return;var v=num(i.value);f[id==='pfpx'?'pix':'card']=v?Math.round(v*100)/100:0;saveP();fillPricing()}});
 
@@ -1238,7 +1254,10 @@ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=na
 /* --- mensagem para vários clientes --- */
 var bkSel={},bkQ=null,bkI=0,bkSent=0;
 function linkUrl(){var o='';try{o=window.top.location.origin}catch(e){o=location.origin}return o+'/pedir'}
-function renderLink(){var u=$('#linku');if(!u)return;var L=linkUrl();u.textContent=L;$('#linkop').href=L;$('#linkwa').href=waUrl('','Faça seu pedido de batida de açaí por aqui, é rapidinho: '+L);
+function mpInfo(){var k=(P.mpPub||'').trim(),w=$('#lkmpw');if(!w)return;w.textContent=!k?'Sem a chave pública, a aba Cartão não aparece no link de pedidos.':/^TEST-/.test(k)?'Chave de TESTE: o cartão funciona só com cartões de teste do Mercado Pago.':/^APP_USR-/.test(k)?'✔ Cartão ativado no link de pedidos (o Access Token fica guardado no Supabase).':'Essa chave não parece do Mercado Pago. Ela começa com APP_USR-.'}
+if($('#lkzap'))$('#lkzap').oninput=function(){var d=this.value.replace(/\D/g,'');if(d)P.zap=d;else delete P.zap;saveP()};
+if($('#lkmp'))$('#lkmp').oninput=function(){var v=this.value.trim();if(v)P.mpPub=v;else delete P.mpPub;saveP();mpInfo()};
+function renderLink(){var u=$('#linku');if(!u)return;var L=linkUrl();if(document.activeElement!==$('#lkzap'))$('#lkzap').value=P.zap||'';if(document.activeElement!==$('#lkmp'))$('#lkmp').value=P.mpPub||'';mpInfo();u.textContent=L;$('#linkop').href=L;$('#linkwa').href=waUrl('','Faça seu pedido de batida de açaí por aqui, é rapidinho: '+L);
 $('#linkcp').onclick=function(){var b=this;var ok=function(){b.textContent='Copiado!';setTimeout(function(){b.textContent='Copiar link'},2000)};try{navigator.clipboard.writeText(L).then(ok,function(){b.textContent='Segure no link acima para copiar'})}catch(e){b.textContent='Segure no link acima para copiar'}}}
 function bkPresets(){var fl=fls().map(function(f){return f.name.toLowerCase()});var fj=fl.length>1?fl.slice(0,-1).join(', ')+' e '+fl[fl.length-1]:(fl[0]||'açaí');
 return [['Tem batida hoje','Oi, {nome}! Tudo bem? Hoje tem batida de açaí fresquinha: '+fj+'. Quer que eu separe a sua?'],

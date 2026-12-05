@@ -28,15 +28,35 @@ function Pedir() {
       if (r.error) throw new Error(r.error.message);
       return r.data;
     };
+    // Pagamento com cartão: a cobrança é feita no servidor (função pagar-cartao do Supabase),
+    // que guarda o Access Token do Mercado Pago. O site só manda o token do cartão gerado pelo Mercado Pago.
+    const card = async (args: Record<string, unknown>) => {
+      const base = String(import.meta.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
+      const key = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "");
+      let r: Response;
+      try {
+        r = await fetch(`${base}/functions/v1/pagar-cartao`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: key },
+          body: JSON.stringify(args),
+        });
+      } catch {
+        throw new Error("Sem internet. Confira a conexão e tente de novo.");
+      }
+      const j = (await r.json().catch(() => ({}))) as { error?: string };
+      if (!r.ok || j.error) throw new Error(j.error || "Não foi possível concluir o pagamento.");
+      return j;
+    };
     (window as unknown as { batidaPublic: unknown }).batidaPublic = {
       menu: () => call("public_menu"),
       place: (args: Record<string, unknown>) => call("place_order", args),
+      card,
     };
     setReady(true);
   }, []);
 
   return (
-    <main style={{ position: "fixed", inset: 0, background: "#140826" }}>
+    <main style={{ position: "fixed", inset: 0, background: "#faf7ff" }}>
       {ready && (
         <iframe
           src="/pedir.html"

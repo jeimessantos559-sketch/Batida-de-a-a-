@@ -92,6 +92,17 @@ function Index() {
     dbReady.current = true;
     const w = window as unknown as { batidaDb: unknown; batidaAuth: unknown };
     w.batidaDb = makeBatidaDb(supabase);
+    // Fotos dos sabores (página de pedidos): envia para a pasta pública "sabores" e devolve o endereço.
+    (window as unknown as { batidaStorage: unknown }).batidaStorage = {
+      upload: async (file: Blob, name: string) => {
+        const path = name.replace(/[^a-z0-9._-]/gi, "_");
+        const { error } = await supabase.storage
+          .from("sabores")
+          .upload(path, file, { upsert: true, contentType: file.type || "image/jpeg", cacheControl: "31536000" });
+        if (error) throw new Error(msgOf(error));
+        return supabase.storage.from("sabores").getPublicUrl(path).data.publicUrl;
+      },
+    };
     w.batidaAuth = {
       user,
       changePassword: async (p: string, old: string) => {
