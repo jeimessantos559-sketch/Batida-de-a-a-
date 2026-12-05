@@ -2,8 +2,8 @@
 // Páginas: busca na internet primeiro (para pegar a versão nova) e usa a cópia guardada se estiver sem sinal.
 // Arquivos do app (js, css, imagens): usa a cópia guardada e atualiza por trás.
 // Os dados (Supabase) não passam por aqui: quem guarda os dados no aparelho é o app.
-const CACHE = "batida-v2";
-const PRECACHE = ["/", "/batida.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+const CACHE = "batida-v3";
+const PRECACHE = ["/", "/batida.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/brand/logo-96.png", "/brand/logo-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

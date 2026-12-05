@@ -7,9 +7,9 @@ import { makeBatidaDb } from "@/lib/batidaDb";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Batida de Açaí" },
-      { name: "description", content: "Clientes, pedidos, produção, gastos e preços da Batida de Açaí" },
-      { name: "theme-color", content: "#faf7ff" },
+      { title: "Jhevi Sweet" },
+      { name: "description", content: "Clientes, pedidos, produção, gastos e preços da Jhevi Sweet" },
+      { name: "theme-color", content: "#14040f" },
     ],
   }),
   component: Index,
@@ -30,8 +30,8 @@ const newPass = (p: string, old: string) =>
   ({ password: toPass(p), current_password: toPass(old), data: { must_change: false } }) as unknown as UpdateArgs;
 
 const COLORS: Record<Theme, { bg: string; card: string; ink: string; mute: string; line: string; brand: string; brandInk: string }> = {
-  light: { bg: "#faf7ff", card: "#ffffff", ink: "#1b0b33", mute: "#675a80", line: "#e3d8f4", brand: "#5b1a8c", brandInk: "#ffffff" },
-  dark: { bg: "#140826", card: "#21113c", ink: "#f4edff", mute: "#bdaedb", line: "#3b2662", brand: "#b794ff", brandInk: "#140826" },
+  light: { bg: "#fff5fa", card: "#ffffff", ink: "#2a0620", mute: "#7a4a6a", line: "#f3d3e6", brand: "#c2127a", brandInk: "#ffffff" },
+  dark: { bg: "#14040f", card: "#23081c", ink: "#fff0f8", mute: "#d9a9c8", line: "#4a1a3e", brand: "#ff4fb6", brandInk: "#14040f" },
 };
 
 function readTheme(): Theme {
@@ -133,7 +133,7 @@ function Index() {
     <main style={page}>
       <iframe
         src="/batida.html"
-        title="Batida de Açaí"
+        title="Jhevi Sweet"
         style={{ border: 0, width: "100%", height: "100%", display: "block" }}
       />
       {install && (
@@ -152,8 +152,8 @@ function Index() {
             padding: "12px 18px",
             borderRadius: 999,
             border: 0,
-            background: "#FFC72C",
-            color: "#140826",
+            background: "#ff2fa8",
+            color: "#2a0620",
             fontWeight: 800,
             fontSize: 15,
             boxShadow: "0 6px 20px rgba(0,0,0,.35)",
@@ -212,22 +212,14 @@ function Shell({ theme, children, onTheme }: { theme: Theme; children: ReactNode
       )}
       <div style={{ maxWidth: 420, margin: "0 auto", padding: "64px 20px 40px" }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <div
-            aria-hidden="true"
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 18,
-              background: c.brand,
-              color: c.brandInk,
-              display: "inline-grid",
-              placeItems: "center",
-              fontSize: 30,
-            }}
-          >
-            🍇
-          </div>
-          <h1 style={{ fontSize: 26, margin: "12px 0 4px" }}>Batida de Açaí</h1>
+          <img
+            src="/brand/logo-192.png"
+            alt="Logo Jhevi Sweet"
+            width={120}
+            height={120}
+            style={{ width: 120, height: 120, borderRadius: "50%", display: "inline-block", boxShadow: "0 6px 20px rgba(160,10,100,.35)" }}
+          />
+          <h1 style={{ fontSize: 24, margin: "10px 0 4px" }}>Jhevi Sweet</h1>
         </div>
         <div style={{ background: c.card, border: `1px solid ${c.line}`, borderRadius: 20, padding: 20 }}>{children}</div>
       </div>

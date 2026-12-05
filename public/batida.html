@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("batida-theme")==="dark"?"dark":"light")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Batida de Açaí · Clientes e Preços</title>
+<title>Jhevi Sweet · Batida de Açaí</title>
 <style>
-:root{--bg:#faf7ff;--card:#fff;--ink:#1b0b33;--mute:#675a80;--line:#e3d8f4;--brand:#5b1a8c;--brand-ink:#fff;--accent:#ffc72c;--good:#0f7b3c;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#140826;--card:#21113c;--ink:#f4edff;--mute:#bdaedb;--line:#3b2662;--brand:#b794ff;--brand-ink:#140826;--good:#4ade80;--bad:#ff8a80}
+:root{--bg:#fff5fa;--card:#fff;--ink:#2a0620;--mute:#7a4a6a;--line:#f3d3e6;--brand:#c2127a;--brand-ink:#fff;--accent:#ff2fa8;--good:#0f7b3c;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14040f;--card:#23081c;--ink:#fff0f8;--mute:#d9a9c8;--line:#4a1a3e;--brand:#ff4fb6;--brand-ink:#14040f;--good:#4ade80;--bad:#ff8a80}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -45,7 +45,7 @@ a.btn{text-decoration:none;display:inline-block}
 .chips{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}.chips button{flex:1;min-width:0;padding:10px 6px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .badge{flex:none;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;white-space:nowrap}
-.b-late{background:#b3261e;color:#fff}.b-due{background:#ffc72c;color:#1b0b33}.b-wait{background:#e3d8f4;color:#3b1470}.b-ok{background:#0f7b3c;color:#fff}
+.b-late{background:#b3261e;color:#fff}.b-due{background:#ffc72c;color:#1b0b33}.b-wait{background:#f3d3e6;color:#6b0a45}.b-ok{background:#0f7b3c;color:#fff}
 .pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin-top:6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px}
 .pl .btn{flex:none}
 .ed{margin-top:10px;padding:12px;border-radius:12px;border:2px solid var(--brand);background:var(--bg)}
@@ -78,7 +78,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mute);font-size:14px;
 /* ---- navegação tipo app ---- */
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .topbar{position:sticky;top:0;z-index:5;background:var(--bg);margin:-16px -16px 12px;padding:12px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.topbar b{font-size:20px}.topbar span{color:var(--mute);font-size:13px}
+.topbar b{font-size:20px;flex:1}.topbar{align-items:center!important}.tlogo{width:34px;height:34px;border-radius:50%;flex:none}.topbar span{color:var(--mute);font-size:13px}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 .bnav div{display:flex;width:100%;max-width:560px}
 .bnav button{flex:1;min-width:0;background:none;border:0;color:var(--mute);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;cursor:pointer;min-height:52px}
@@ -598,7 +598,7 @@ function waMsg(c){var nm=first(c),all=cSales(c),pl=all.filter(pend);
 if(pl.length){var fis=pl.filter(function(x){return x.method==='fiado'&&x.due}),dd=fis.length?Math.max.apply(null,fis.map(function(x){return x.due})):0;
 var ly=loyalty(c);return thanksMsg(nm,pl.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt,free:num(x.free)}}),{method:pl.every(function(x){return x.method==='cartao'})?'cartao':dd?'fiado':'pix',due:dd,loy:loyLine(ly.st,ly.av)})}
 var last=all.reduce(function(m,x){return Math.max(m,sod(x.createdAt||0))},0),L=all.filter(function(x){return sod(x.createdAt||0)===last});
-if(!L.length)return 'Olá'+(nm?', '+nm:'')+'! Tudo bem?\n\nObrigado pela preferência!\nJeimes - Batida de Açaí';
+if(!L.length)return 'Olá'+(nm?', '+nm:'')+'! Tudo bem?\n\nObrigado pela preferência!\nJeimes - Jhevi Sweet';
 var ly2=loyalty(c);return thanksMsg(nm,L.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt,free:num(x.free)}}),{paid:true,loy:loyLine(ly2.st,ly2.av)})}
 function cobMsg(c,list){
 var nm=first(c),tot=list.reduce(function(t,s){return t+val(s)},0),today=sod(Date.now());
@@ -619,7 +619,7 @@ function notifyDue(n,v){var st=notifState();var nb=$('#notif');if(nb)nb.hidden=s
 if(!n||st!=='granted')return;var key='batida-notif-'+iso(Date.now());try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
 var body='Hoje tem '+n+(n===1?' cobrança':' cobranças')+' para fazer ('+brl(v)+'). Abra o app e toque em Cobrar no WhatsApp.';
 var opt={body:body,icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',tag:'cobrancas'};
-try{if(navigator.serviceWorker){navigator.serviceWorker.ready.then(function(r){r.showNotification('Batida de Açaí',opt)}).catch(function(){try{new Notification('Batida de Açaí',opt)}catch(e){}})}else{new Notification('Batida de Açaí',opt)}}catch(e){}}
+try{if(navigator.serviceWorker){navigator.serviceWorker.ready.then(function(r){r.showNotification('Jhevi Sweet',opt)}).catch(function(){try{new Notification('Batida de Açaí',opt)}catch(e){}})}else{new Notification('Batida de Açaí',opt)}}catch(e){}}
 $('#notifb').onclick=function(){try{Notification.requestPermission().then(function(p){if(p==='granted'){$('#notif').hidden=true;renderCob()}else{$('#notift').textContent='Os avisos foram bloqueados. Para ativar, libere as notificações do site nas configurações do navegador.'}})}catch(e){$('#notift').textContent='Este celular não permite avisos por aqui.'}};
 function renderCob(){
 var box=$('#cobl');box.textContent='';var today=sod(Date.now()),by={};
@@ -1376,7 +1376,7 @@ cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 function sec(id){var d=document.createElement('section');d.id=id;d.hidden=true;main.appendChild(d);return d}
 var S={home:sec('vHome'),sell:sec('vSell'),ped:$('#p3'),cli:sec('vCli'),more:sec('vMore')};
 // barra do topo
-var tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<b id="tbt">Início</b><span id="tbd"></span><button type="button" class="thb" id="thb" aria-label="Trocar tema claro ou escuro"></button>';main.insertBefore(tb,main.firstChild);
+var tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<img src="/brand/logo-96.png" alt="Jhevi Sweet" class="tlogo"><b id="tbt">Início</b><span id="tbd"></span><button type="button" class="thb" id="thb" aria-label="Trocar tema claro ou escuro"></button>';main.insertBefore(tb,main.firstChild);
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('batida-theme',t)}catch(e){}var b=$('#thb');if(b){b.textContent=t==='dark'?'☀️':'🌙';b.title=t==='dark'?'Usar tema claro':'Usar tema escuro'}var c=$('#acth');if(c)c.textContent=t==='dark'?'Usar tema claro':'Usar tema escuro';try{if(window.parent&&window.parent.batidaTheme)window.parent.batidaTheme(t)}catch(e){}}
 window.__setTheme=setTheme;$('#thb').onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
 var h1=main.querySelector('h1');if(h1)h1.hidden=true;var wh=$('#where');if(wh)wh.hidden=true;

@@ -7,9 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/pedir")({
   head: () => ({
     meta: [
-      { title: "Faça seu pedido · Batida de Açaí" },
-      { name: "description", content: "Escolha seus sabores de batida de açaí e faça seu pedido" },
-      { name: "theme-color", content: "#140826" },
+      { title: "Faça seu pedido · Jhevi Sweet" },
+      { name: "description", content: "Jhevi Sweet: escolha seus sabores de batida de açaí e faça seu pedido" },
+      { property: "og:title", content: "Faça seu pedido · Jhevi Sweet" },
+      { property: "og:image", content: "/brand/logo-512.png" },
+      { name: "theme-color", content: "#14040f" },
     ],
   }),
   component: Pedir,
@@ -56,11 +58,11 @@ function Pedir() {
   }, []);
 
   return (
-    <main style={{ position: "fixed", inset: 0, background: "#faf7ff" }}>
+    <main style={{ position: "fixed", inset: 0, background: "#fff5fa" }}>
       {ready && (
         <iframe
           src="/pedir.html"
-          title="Faça seu pedido"
+          title="Faça seu pedido · Jhevi Sweet"
           style={{ border: 0, width: "100%", height: "100%", display: "block" }}
         />
       )}
