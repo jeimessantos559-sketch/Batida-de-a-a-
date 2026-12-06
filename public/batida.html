@@ -60,6 +60,7 @@ a.btn{text-decoration:none;display:inline-block}
 .stt{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.stt th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:4px 4px 6px}.stt th:first-child,.stt td:first-child{text-align:left}.stt td{text-align:right;padding:8px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.stt td:first-child{font-weight:700}.stt td.lv{font-weight:800}.stt td.lv.good{color:var(--good,#1a7f37)}.stt td.lv.bad{color:var(--bad,#c62828)}
 .stctl{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 #ochips button{padding:9px 4px;font-size:13px;white-space:nowrap}.ofil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}.ofil label{margin:0;font-size:12px}.ofil select{margin-top:4px;padding:9px 10px}.oclr{background:none;border:0;color:var(--brand);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;padding:0 0 8px;cursor:pointer}
+#fzch button{flex:1 0 auto;padding:10px 12px}.fzr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fzr:first-child{border-top:0}.fzt{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none;background:var(--line);display:grid;place-items:center;font-size:22px}.fzt img{width:100%;height:100%;object-fit:cover;display:block}.fzn{flex:1;min-width:0}.fzn b{display:block}.fzn span{font-size:13.5px;color:var(--mute)}.fzn span.bad{color:var(--bad);font-weight:700}.fzq{display:flex;align-items:center;gap:4px;flex:none}.fzq button{width:40px;height:40px;min-height:40px;padding:0;font-size:20px}.fzq input{width:48px;height:40px;padding:0;text-align:center}
 .stf{margin-top:10px;font-size:14px}.stf div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.stf b{font-weight:700}
 .flt{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--ink);margin-left:6px;vertical-align:middle}
 .fq{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fq:first-child{border-top:0}.fq b{font-size:16px}.fq .qty b{min-width:36px;font-size:22px}.fq .qty .btn{width:48px;font-size:20px;padding:6px}.fq.on b.fn{color:var(--brand)}
@@ -89,7 +90,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .quick button{padding:14px 6px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
 .quick svg{width:26px;height:26px;color:var(--brand)}
-.subtabs{display:flex;gap:6px;margin-bottom:12px}.subtabs button{flex:1;padding:10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.subtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.subtabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.subtabs button{flex:1 0 auto;padding:10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.subtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .tabs{display:none!important}
 .bars{display:flex;align-items:flex-end;gap:2px;height:150px;padding:6px 0 0;border-bottom:1px solid var(--line)}
 .bars button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px;background:none;border:0;padding:0 1px;cursor:pointer;color:var(--mute);font:inherit;font-size:10px}
@@ -141,17 +142,18 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="row" style="margin-top:8px"><button class="btn ghost small" id="stback" style="flex:1">Voltou pra casa</button><button class="btn ghost small" id="stset" style="flex:1">Corrigir</button></div>
 <p class="sub" style="margin:8px 0 0">"Coloquei na mochila" tira de casa. "Voltou pra casa" devolve garrafas livres. "Corrigir": digite quantas desse sabor estão na mochila agora.</p>
 </div></div>
-<div class="card" aria-live="polite"><h2>🏠 Em casa (freezer)</h2>
+<div class="card" aria-live="polite" id="fzc"><h2>🧊 Estoque do freezer</h2>
+<p class="sub" style="margin:0 0 10px">Garrafas prontas em casa de cada sabor. O "+ Fiz" em Produzi hoje soma aqui sozinho, e "Coloquei na mochila" tira daqui.</p>
 <div class="sum">
 <div><small>Em casa</small><b id="fz1">0</b></div>
-<div><small>Pedidos amanhã</small><b id="fz2">0</b></div>
-<div><small>Falta fazer</small><b id="fz3">0</b></div>
+<div><small>Acabando</small><b id="fz2">0</b></div>
+<div><small>Falta p/ amanhã</small><b id="fz3">0</b></div>
 </div>
-<div class="stf" id="fzf"></div>
 <p class="sub" id="fzw" style="margin:8px 0 0"></p>
-<div class="stctl"><label id="fzfl" style="margin-top:0">Contou o freezer e está diferente? Escolha o sabor</label><div class="fl" id="fzseg" role="radiogroup" aria-labelledby="fzfl"></div>
-<div class="row" style="margin-top:10px;align-items:center"><input id="fzq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas em casa" style="flex:.6"><button class="btn ghost small" id="fzset" style="flex:1.4">Corrigir quantidade em casa</button></div>
-</div></div>
+<div class="chips" id="fzch" role="group" aria-label="Filtrar sabores"></div>
+<div id="fzf"></div>
+<label for="fzmin">Avisar "acabando" quando tiver até (garrafas)</label><input id="fzmin" inputmode="numeric" style="max-width:120px">
+</div>
 <div class="card" aria-live="polite"><h2 id="mkt">🍇 Produzi hoje</h2>
 <div class="sum">
 <div><small>Hoje</small><b id="mk1">0</b></div>
@@ -162,7 +164,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="stctl"><label id="mkfl" style="margin-top:0">Fez garrafas? Escolha o sabor</label><div class="fl" id="mkseg" role="radiogroup" aria-labelledby="mkfl"></div>
 <div class="row" style="margin-top:10px;align-items:center"><input id="mkq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas feitas" style="flex:.6"><button class="btn small" id="mkadd" style="flex:1">+ Fiz</button><button class="btn ghost small" id="mkset" style="flex:1">Corrigir</button></div>
 <label class="ck" style="display:flex;align-items:center;gap:10px;margin:10px 0 0;color:var(--ink);font-size:15px"><input type="checkbox" id="mkbag" style="width:24px;height:24px;flex:none"> Já vão direto para a mochila</label>
-<p class="sub" id="mkw" style="margin:8px 0 0">"+ Fiz" soma na produção do dia e já entra no estoque de casa (freezer) aqui embaixo. Se marcar "Já vão direto para a mochila", vão para a mochila em vez de casa. "Corrigir": digite o total certo feito hoje desse sabor; o estoque de casa acompanha a diferença.</p>
+<p class="sub" id="mkw" style="margin:8px 0 0">"+ Fiz" soma na produção do dia e já entra no Estoque do freezer (aqui em cima). Se marcar "Já vão direto para a mochila", vão para a mochila em vez de casa. "Corrigir": digite o total certo feito hoje desse sabor; o estoque de casa acompanha a diferença.</p>
 </div>
 <div id="mkh"></div>
 </div>
@@ -1041,20 +1043,35 @@ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=na
 fillMonths();
 function stQty(){var q=Math.round(num($('#stq').value));if(!q){$('#stq').focus();return 0}return q}
 function stSay(t){var w=$('#stw');w.textContent=t;w.style.color='var(--bad)';w.style.fontWeight='700'}
-$('#stadd').onclick=function(){var q=stQty();if(!q)return;var h=frz(stFl);if(q>h){stSay('Em casa só tem '+plural(h,'garrafa','garrafas')+' de '+flName(stFl).trim()+'. Se fez agora, lance na aba Estoque, em "Produzi hoje".');return}casaAdd(stFl,-q);bagAdd(stFl,q);$('#stq').value='';stockSave()};
+$('#stadd').onclick=function(){var q=stQty();if(!q)return;var h=frz(stFl);if(q>h){stSay('Em casa só tem '+plural(h,'garrafa','garrafas')+' de '+flName(stFl).trim()+'. Se fez agora, lance em Mais → Estoque → "Produzi hoje".');return}casaAdd(stFl,-q);bagAdd(stFl,q);$('#stq').value='';stockSave()};
 $('#stback').onclick=function(){var q=stQty();if(!q)return;var lf=freeToday(stFl);if(q>lf){stSay('Na mochila só tem '+plural(Math.max(0,lf),'garrafa livre','garrafas livres')+' de '+flName(stFl).trim()+'. As separadas para pedidos não voltam.');return}bagAdd(stFl,-q);casaAdd(stFl,q);$('#stq').value='';stockSave()};
 $('#stset').onclick=function(){var v=$('#stq').value.trim();if(v===''){$('#stq').focus();stSay('Digite quantas garrafas de '+flName(stFl).trim()+' estão na mochila agora (contando as de pedidos) e toque em "Corrigir".');return}var nv=Math.max(0,parseInt(v,10)||0);bagAdd(stFl,nv-bagNow(stFl));$('#stq').value='';stockSave()};
 $('#stall').onclick=function(){if(Date.now()-(window.__ct||0)<700)return;window.__ct=Date.now();var n=0;fls().forEach(function(f){var l=freeToday(f.id);if(l>0){bagAdd(f.id,-l);casaAdd(f.id,l);n+=l}});if(n){stockSave();var w=$('#stw');w.style.color='';w.textContent='✔ '+plural(n,'garrafa voltou','garrafas voltaram')+' para casa.'}};
-var fzFl=null;
+var fzF='all';
 function frz(fid){var z=P.frz||{};if(fid)return Math.max(0,Number(z[fid])||0);return Object.keys(z).reduce(function(t,k){return t+Math.max(0,Number(z[k])||0)},0)}
 function setFrz(v,fid){P.frz=Object.assign({},P.frz||{});P.frz[fid]=Math.max(0,Math.round(v));saveNow();renderStock()}
+function fzMin(){var v=Number(P.stkMin);return isFinite(v)&&v>=0&&P.stkMin!==''&&P.stkMin!=null?Math.round(v):2}
+function fzThumb(f){var w=el('div','fzt');if(f.img){var i=document.createElement('img');i.alt='';i.loading='lazy';i.src=f.img;i.onerror=function(){i.remove();w.textContent='🍇'};w.appendChild(i)}else w.textContent='🍇';return w}
 function renderFrz(){if(!$('#fz1'))return;var tm=bToday()+864e5,need={};orders.forEach(function(o){if(o.status!=='todo')return;var d=sod(o.delivery||0);if(d>=tm&&d<tm+864e5){var k=flOf(o);need[k]=(need[k]||0)+num(o.qty)}});
-var tn=0,miss=0,box=$('#fzf');box.textContent='';fls().forEach(function(f){var q=frz(f.id),n=need[f.id]||0;tn+=n;var m=Math.max(0,n-q);miss+=m;if(!q&&!n)return;var rw=el('div','');rw.appendChild(el('b','',f.name));rw.appendChild(el('span',m?'bad':'',q+' em casa'+(n?' · amanhã '+n+(m?' · falta '+m:' ✓'):'')));box.appendChild(rw)});
-$('#fz1').textContent=String(frz());$('#fz2').textContent=String(tn);$('#fz3').textContent=String(miss);$('#fz3').className=miss?'bad':tn?'good':'';
-$('#fzw').textContent=frz()||tn?(miss?'Para os pedidos de amanhã ('+fd(tm)+') ainda falta fazer '+plural(miss,'garrafa','garrafas')+'.':tn?'O que tem em casa já cobre os pedidos de amanhã.':''):'Nada em casa. Quando fizer garrafas, lance em "Produzi hoje" (aqui em cima) que elas entram aqui sozinhas.';
-if(!fzFl||!fls().some(function(f){return f.id===fzFl}))fzFl=(fls()[0]||{}).id;segFl($('#fzseg'),fzFl,function(id){fzFl=id;renderFrz()},true)}
-function fzQty(){var q=Math.round(num($('#fzq').value));if(!q){$('#fzq').focus();return 0}return q}
-$('#fzset').onclick=function(){var v=$('#fzq').value.trim();if(v===''){$('#fzq').focus();$('#fzw').textContent='Digite quantas garrafas de '+flName(fzFl).trim()+' tem em casa agora e toque em "Corrigir quantidade em casa".';return}setFrz(parseInt(v,10)||0,fzFl);$('#fzq').value=''};
+var mn=fzMin(),L=fls().filter(function(f){return (f.name||'').trim()}),tot=0,low=0,miss=0,tn=0;
+L.forEach(function(f){var q=frz(f.id),n=need[f.id]||0;tot+=q;tn+=n;if(q<=mn)low++;miss+=Math.max(0,n-q)});
+$('#fz1').textContent=String(tot);$('#fz2').textContent=String(low);$('#fz2').className=low?'bad':'';$('#fz3').textContent=String(miss);$('#fz3').className=miss?'bad':tn?'good':'';
+$('#fzw').textContent=miss?'Para os pedidos de amanhã ('+fd(tm)+') ainda falta fazer '+plural(miss,'garrafa','garrafas')+'.':tn?'O que tem em casa já cobre os pedidos de amanhã ('+fd(tm)+').':tot?'':'Nada em casa. Quando fizer garrafas, lance em "Produzi hoje" (aqui embaixo) que elas entram aqui sozinhas.';
+var mi=$('#fzmin');if(mi&&document.activeElement!==mi)mi.value=String(mn);
+var ch=$('#fzch');ch.textContent='';[['all','Todos'],['low','Acabando'],['has','Tem'],['zero','Acabou']].forEach(function(o){var bt=el('button','',o[1]);bt.type='button';bt.setAttribute('aria-pressed',String(fzF===o[0]));bt.onclick=function(){fzF=o[0];renderFrz()};ch.appendChild(bt)});
+var box=$('#fzf'),ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&box.contains(ae))return;
+box.textContent='';var shown=0;
+L.forEach(function(f){var q=frz(f.id),n=need[f.id]||0,m=Math.max(0,n-q);
+if(fzF==='low'&&!(q<=mn))return;if(fzF==='has'&&!(q>0))return;if(fzF==='zero'&&q!==0)return;shown++;
+var r=el('div','fzr');r.appendChild(fzThumb(f));
+var nm=el('div','fzn');nm.appendChild(el('b','',f.name.trim()));nm.appendChild(el('span',q<=mn||m?'bad':'',(q===0?'Acabou':q<=mn?'Acabando':'Em estoque')+(n?' · amanhã '+n+(m?' (falta '+m+')':' ✓'):'')));r.appendChild(nm);
+var qd=el('div','fzq');
+var mb=el('button','btn ghost small','−');mb.type='button';mb.setAttribute('aria-label','Menos uma garrafa de '+f.name.trim());mb.onclick=function(){if(frz(f.id)>0)setFrz(frz(f.id)-1,f.id)};
+var inp=document.createElement('input');inp.inputMode='numeric';inp.value=String(q);inp.setAttribute('aria-label','Garrafas de '+f.name.trim()+' em casa');inp.onfocus=function(){try{inp.select()}catch(e){}};inp.onkeydown=function(e){if(e.key==='Enter')inp.blur()};inp.onchange=function(){if(inp.value.trim()==='')return;inp.blur();setFrz(parseInt(inp.value,10)||0,f.id)};inp.onblur=function(){setTimeout(renderFrz,0)};
+var pb=el('button','btn ghost small','+');pb.type='button';pb.setAttribute('aria-label','Mais uma garrafa de '+f.name.trim());pb.onclick=function(){setFrz(frz(f.id)+1,f.id)};
+qd.appendChild(mb);qd.appendChild(inp);qd.appendChild(pb);r.appendChild(qd);box.appendChild(r)});
+if(!shown)box.appendChild(el('p','sub','Nenhum sabor aqui.'))}
+if($('#fzmin'))$('#fzmin').onchange=function(){var v=this.value.trim();P.stkMin=v===''?2:Math.max(0,parseInt(v,10)||0);saveNow();renderFrz()};
 var BOX_SEED=[{d:new Date(2026,10,22).getTime(),v:140},{d:new Date(2026,10,26).getTime(),v:145},{d:new Date(2026,11,2).getTime(),v:145}];
 function boxes(){var b=Array.isArray(P.boxes)&&P.boxes.length?P.boxes:BOX_SEED;return b.slice().sort(function(x,y){return x.d-y.d})}
 function boxStats(){var b=boxes(),rows=liteRows();return b.map(function(x,i){var end=i+1<b.length?b[i+1].d:Infinity,q=0,vv=0;rows.forEach(function(r){if(r.t>=x.d&&r.t<end){q+=r.q;vv+=r.v}});return {d:x.d,v:num(x.v),q:q,rev:vv,end:end,cur:i===b.length-1}})}
@@ -1371,11 +1388,10 @@ sell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 ped:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
 cli:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.8 3 2.6 3.5 5.2"/></svg>',
 more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
-stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 10h14M8.5 5.5v2M8.5 13v3"/></svg>'};
+cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>'};
 // seções novas
 function sec(id){var d=document.createElement('section');d.id=id;d.hidden=true;main.appendChild(d);return d}
-var S={home:sec('vHome'),sell:sec('vSell'),stock:sec('vStock'),ped:$('#p3'),cli:sec('vCli'),more:sec('vMore')};
+var S={home:sec('vHome'),sell:sec('vSell'),ped:$('#p3'),cli:sec('vCli'),more:sec('vMore')};
 // barra do topo
 var tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<img src="/brand/logo-96.png" alt="Jhevi Sweet" class="tlogo"><b id="tbt">Início</b><span id="tbd"></span><button type="button" class="thb" id="thb" aria-label="Trocar tema claro ou escuro"></button>';main.insertBefore(tb,main.firstChild);
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('batida-theme',t)}catch(e){}var b=$('#thb');if(b){b.textContent=t==='dark'?'☀️':'🌙';b.title=t==='dark'?'Usar tema claro':'Usar tema escuro'}var c=$('#acth');if(c)c.textContent=t==='dark'?'Usar tema claro':'Usar tema escuro';try{if(window.parent&&window.parent.batidaTheme)window.parent.batidaTheme(t)}catch(e){}}
@@ -1390,8 +1406,8 @@ var td=$('#todayc');if(td)S.home.appendChild(td);var ia=$('#invalc');if(ia)S.hom
 var cob=$('#cob');if(cob)S.home.appendChild(cob);
 var hp=$('#hprodc');if(hp)S.home.appendChild(hp);
 var prod=card('#sth');if(prod)S.home.appendChild(prod);
-// Estoque: o que produziu hoje (entra sozinho no freezer), o freezer e a caixa de açaí
-var mkc=card('#mk1');if(mkc)S.stock.appendChild(mkc);var frzc=card('#fz1');if(frzc)S.stock.appendChild(frzc);var bxc=card('#bx1');if(bxc)S.stock.appendChild(bxc);
+// Estoque (fica dentro do "Mais"): freezer por sabor, o que produziu hoje (entra sozinho no freezer) e a caixa de açaí
+var mE=document.createElement('section');var frzc=card('#fz1');if(frzc)mE.appendChild(frzc);var mkc=card('#mk1');if(mkc)mE.appendChild(mkc);var bxc=card('#bx1');if(bxc)mE.appendChild(bxc);
 ['#cobn','#notif'].forEach(function(id){var e=$(id);if(e)S.home.appendChild(e)});
 // Vender
 var sell=card('#cn');if(sell)S.sell.appendChild(sell);
@@ -1408,24 +1424,24 @@ S.cli.appendChild(cst);var cl=card('#cc'),rk=$('#rankc'),bk=$('#bulkc'),lk=$('#l
 function showCli(m){if(cl)cl.hidden=m!=='list';if(rk)rk.hidden=m!=='rank';if(bk)bk.hidden=m!=='bulk';if(lk)lk.hidden=m!=='bulk';cst.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-c')===m)});if(m!=='list'&&window.__renderExtra)window.__renderExtra()}
 cst.querySelectorAll('button').forEach(function(b){b.onclick=function(){showCli(b.getAttribute('data-c'))}});showCli('list');
 // Mais: Gastos | Relatório | Receitas
-var st=document.createElement('div');st.className='subtabs';st.innerHTML='<button type="button" data-m="gastos" aria-pressed="true">Gastos</button><button type="button" data-m="rel" aria-pressed="false">Relatório</button><button type="button" data-m="precos" aria-pressed="false">Receitas</button><button type="button" data-m="conta" aria-pressed="false">Conta</button>';
+var st=document.createElement('div');st.className='subtabs';st.innerHTML='<button type="button" data-m="estoque" aria-pressed="false">Estoque</button><button type="button" data-m="gastos" aria-pressed="true">Gastos</button><button type="button" data-m="rel" aria-pressed="false">Relatório</button><button type="button" data-m="precos" aria-pressed="false">Receitas</button><button type="button" data-m="conta" aria-pressed="false">Conta</button>';
 S.more.appendChild(st);
 var mG=$('#p4'),mP=$('#p2'),mX=document.createElement('section');
 [$('#closec'),card('#sv0'),$('#repc'),card('#xb'),$('#bkpc')].forEach(function(c){if(c)mX.appendChild(c)});
 var shop=$('#shopc');if(shop&&mP)mP.insertBefore(shop,mP.firstChild);var ivc=$('#invc');if(ivc&&mP)mP.insertBefore(ivc,mP.firstChild);
-var mC=document.createElement('section');var acc=$('#acctc');if(acc)mC.appendChild(acc);[mG,mX,mP,mC].forEach(function(x){if(x){S.more.appendChild(x)}});
+var mC=document.createElement('section');var acc=$('#acctc');if(acc)mC.appendChild(acc);[mE,mG,mX,mP,mC].forEach(function(x){if(x){S.more.appendChild(x)}});
 var p1=$('#p1');if(p1)p1.hidden=true;
-function showMore(m){if(m==='plan')m='rel';[['gastos',mG],['precos',mP],['rel',mX],['conta',mC]].forEach(function(a){if(a[1])a[1].hidden=a[0]!==m});st.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===m)});
+function showMore(m){if(m==='plan')m='rel';[['estoque',mE],['gastos',mG],['precos',mP],['rel',mX],['conta',mC]].forEach(function(a){if(a[1])a[1].hidden=a[0]!==m});st.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===m)});
 if(m==='gastos'&&typeof window.__renderExp==='function')window.__renderExp();if(m!=='gastos'&&window.__renderExtra)window.__renderExtra();try{localStorage.setItem('batida-more',m)}catch(e){}}
 st.querySelectorAll('button').forEach(function(b){b.onclick=function(){showMore(b.getAttribute('data-m'))}});
 // barra de baixo
 var nav=document.createElement('nav');nav.className='bnav';nav.setAttribute('aria-label','Menu');
-var items=[['home','Início',I.home],['ped','Pedidos',I.ped],['sell','Vender',I.sell],['stock','Estoque',I.stock],['cli','Clientes',I.cli],['more','Mais',I.more]];
+var items=[['home','Início',I.home],['ped','Pedidos',I.ped],['sell','Vender',I.sell],['cli','Clientes',I.cli],['more','Mais',I.more]];
 var inner=document.createElement('div');
 items.forEach(function(it){var b=document.createElement('button');b.type='button';b.setAttribute('data-v',it[0]);if(it[0]==='sell')b.className='sell';b.innerHTML=it[2]+'<span>'+it[1]+'</span>';b.onclick=function(){go(it[0])};inner.appendChild(b)});
 nav.appendChild(inner);document.body.appendChild(nav);
-var TITLE={home:'Início',sell:'Nova venda',stock:'Estoque',ped:'Pedidos',cli:'Clientes',more:'Mais'};
-function go(v){var m=null,nf=false;if(v==='gastos'){m='gastos';v='more'}if(v==='rel'){m='rel';v='more'}if(v==='precos'){m='precos';v='more'}if(v==='pednew'){nf=true;v='ped'}
+var TITLE={home:'Início',sell:'Nova venda',ped:'Pedidos',cli:'Clientes',more:'Mais'};
+function go(v){var m=null,nf=false;if(v==='estoque'||v==='stock'){m='estoque';v='more'}if(v==='gastos'){m='gastos';v='more'}if(v==='rel'){m='rel';v='more'}if(v==='precos'){m='precos';v='more'}if(v==='pednew'){nf=true;v='ped'}
 Object.keys(S).forEach(function(k){if(S[k])S[k].hidden=k!==v});
 nav.querySelectorAll('button').forEach(function(b){if(b.getAttribute('data-v')===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
 $('#tbt').textContent=TITLE[v];
@@ -1449,7 +1465,7 @@ else{nb.hidden=true;tbd.hidden=false}}
 if(BD&&BD.onStatus)BD.onStatus(upd);else{window.addEventListener('online',function(){upd()});window.addEventListener('offline',function(){upd()});upd()}})();
 // depois de salvar uma venda, volta pro Início? não: fica para lançar outra.
 var start='home';try{start=localStorage.getItem('batida-view')||'home'}catch(e){}
-if(!S[start])start='home';go(start);
+if(start==='stock')start='estoque';else if(!S[start])start='home';go(start);
 })();
 </script>
 </body>
