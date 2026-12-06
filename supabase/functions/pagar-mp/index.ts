@@ -65,8 +65,8 @@ Deno.serve(async (req) => {
   // Abrir o pagamento
   const o = body?.order ?? {};
   const { data: q, error: qe } = await sb.rpc("mp_checkout_new", {
-    p_name: o.name, p_phone: o.phone, p_items: o.items, p_delivery: o.delivery,
-    p_addr: o.addr ?? "", p_note: o.note ?? "",
+    p_name: o.name ?? "", p_phone: o.phone ?? "", p_items: Array.isArray(o.items) ? o.items : [],
+    p_delivery: o.delivery || null, p_addr: o.addr ?? "", p_note: o.note ?? "",
   });
   if (qe) return json({ error: qe.message }, 400);
   const g = Number(q?.garrafas) || 0;
