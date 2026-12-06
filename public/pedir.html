@@ -65,7 +65,7 @@ input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
 .seg button{flex:1;min-width:90px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:transparent;font-weight:700;cursor:pointer;padding:8px}
 .seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .tabs{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
-.tabs button{flex:1;min-height:46px;border:0;border-radius:11px;background:transparent;font-weight:800;cursor:pointer}
+.tabs button{flex:1;min-height:46px;border:0;border-radius:11px;background:transparent;font-weight:800;cursor:pointer;padding:4px 6px;line-height:1.15}
 .tabs button[aria-selected="true"]{background:var(--card);box-shadow:0 1px 6px rgba(0,0,0,.12);color:var(--brand)}
 .sum{display:flex;justify-content:space-between;padding:4px 0;color:var(--mute)}
 .sum.tot{color:var(--ink);font-weight:800;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
@@ -114,11 +114,12 @@ function pixMake(v){var p=pixF('00','01')+pixF('26',pixF('00','BR.GOV.BCB.PIX')+
 var API=null;try{API=window.parent&&window.parent!==window?window.parent.batidaPublic:null}catch(e){}
 var M=null,Q={},sv={},view='bag',pay='pix',dsel='t',busy=false,brick=null;
 function fl(id){return M.flavors.filter(function(f){return f.id===id})[0]}
-function price(f,m){var p=(m||pay)==='cartao'?(f.card||M.card):(f.pix||M.pix);return Number(p)||0}
+function price(f,m){var p=(m||pay)!=='pix'?(f.card||M.card):(f.pix||M.pix);return Number(p)||0}
 function total(m){return M.flavors.reduce(function(t,f){return t+(Q[f.id]||0)*price(f,m)},0)}
 function bottles(){return Object.keys(Q).reduce(function(t,k){return t+(Q[k]||0)},0)}
 function setQ(id,n){Q[id]=Math.max(0,Math.min(20,n));if(!Q[id])delete Q[id];try{sessionStorage.setItem('batida-sacola',JSON.stringify(Q))}catch(e){}}
 function hasCard(){return !!(M&&M.mp&&/^(APP_USR|TEST)-/.test(M.mp))}
+function hasMP(){return !!(API&&API.mp)}
 
 function photo(f,withAdd){var ph=el('div','ph');if(f.img){var im=el('img');im.src=f.img;im.alt=f.name.trim();im.loading='lazy';im.onerror=function(){im.remove();ph.insertBefore(document.createTextNode('🍇'),ph.firstChild)};ph.appendChild(im)}else ph.appendChild(document.createTextNode('🍇'));
 var n=Q[f.id]||0;if(n){ph.appendChild(el('span','qbadge',String(n)))}
@@ -135,7 +136,7 @@ function closeSheet(){unmountCard();$('#sheet').hidden=true;document.body.style.
 function unmountCard(){if(brick){try{brick.unmount()}catch(e){}brick=null}}
 function head(title,back){var h=el('div','hd');var b=el('button','icon',back?'←':'✕');b.type='button';b.setAttribute('aria-label',back?'Voltar':'Fechar sacola');b.onclick=back||closeSheet;h.appendChild(b);var t=el('h2','',title);t.id='shh';h.appendChild(t);h.appendChild(el('span','icon',''));return h}
 function dateIso(){var t=new Date();t.setHours(12,0,0,0);if(dsel==='t')return iso(t);if(dsel==='a'){t.setDate(t.getDate()+1);return iso(t)}return sv.dcus||''}
-function whenTxt(d){return dsel==='t'?'hoje':dsel==='a'?'amanhã':fd(d)}
+function whenTxt(d){var t=new Date(),a=new Date();a.setDate(a.getDate()+1);return d===iso(t)?'hoje':d===iso(a)?'amanhã':fd(d)}
 
 function renderSheet(){var S=$('#sheet');S.textContent='';unmountCard();
 if(view==='bag'){
@@ -154,13 +155,15 @@ var b3=el('div','box');b3.appendChild(el('div','sum')).append(el('span','',bottl
 var c=el('div','cta');var go=el('button','btn','Escolher pagamento · '+brl(total('pix')));go.type='button';go.onclick=function(){var v=check();if(v){showErr(v.msg);if(v.f&&$('#'+v.f))$('#'+v.f).focus();return}view='pay';renderSheet();$('#sheet').scrollTop=0};c.appendChild(go);var er=el('p','err');er.id='err';er.setAttribute('role','alert');c.appendChild(er);S.appendChild(c);return}
 /* pagamento */
 S.appendChild(head('Pagamento',function(){view='bag';renderSheet()}));
-var bx=el('div','box');var tb=el('div','tabs');tb.setAttribute('role','tablist');var opts=[['pix','💠 Pix']];if(hasCard())opts.push(['cartao','💳 Cartão']);if(pay==='cartao'&&!hasCard())pay='pix';
+var bx=el('div','box');var tb=el('div','tabs');tb.setAttribute('role','tablist');var opts=[['pix','💠 Pix']];if(hasCard())opts.push(['cartao','💳 Cartão']);if(hasMP())opts.push(['mp','🤝 Mercado Pago']);if(pay==='cartao'&&!hasCard())pay='pix';if(pay==='mp'&&!hasMP())pay='pix';
 opts.forEach(function(x){var b=el('button','',x[1]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(pay===x[0]));b.onclick=function(){if(pay!==x[0]){pay=x[0];renderSheet()}};tb.appendChild(b)});bx.appendChild(tb);
 var d=dateIso(),its=M.flavors.filter(function(f){return Q[f.id]});
 var rs=el('div');rs.style.marginTop='12px';its.forEach(function(f){var r=el('div','sum');r.append(el('span','',Q[f.id]+'× '+f.name.trim()),el('span','',brl(price(f)*Q[f.id])));rs.appendChild(r)});var tt2=el('div','sum tot');tt2.append(el('span','','Total'),el('span','',brl(total())));rs.appendChild(tt2);bx.appendChild(rs);
 bx.appendChild(el('p','note','Entrega '+whenTxt(d)+(sv.end?' em '+sv.end.trim():'')+' para '+(sv.nome||'').trim()+'.'));S.appendChild(bx);
 if(pay==='pix'){var bp=el('div','box');bp.appendChild(el('h3','','Pagar com Pix'));bp.appendChild(el('p','note','Ao confirmar, aparece o QR Code e o código Pix copia e cola com o valor certinho. É só pagar pelo app do seu banco.'));S.appendChild(bp);
 var c2=el('div','cta');var g2=el('button','btn','Fazer pedido · '+brl(total()));g2.type='button';g2.id='gopix';g2.disabled=busy;g2.onclick=sendPix;c2.appendChild(g2);var e2=el('p','err');e2.id='err';e2.setAttribute('role','alert');c2.appendChild(e2);S.appendChild(c2)}
+else if(pay==='mp'){var bm=el('div','box');bm.appendChild(el('h3','','Pagar com Mercado Pago'));bm.appendChild(el('p','note','Você vai para o Mercado Pago, entra na sua conta e paga com saldo, cartão salvo ou Pix. Depois volta para cá e o pedido é confirmado na hora.'));S.appendChild(bm);
+var c4=el('div','cta');var g4=el('button','btn','Ir para o Mercado Pago · '+brl(total()));g4.type='button';g4.id='gomp';g4.disabled=busy;g4.onclick=sendMP;c4.appendChild(g4);var e4=el('p','err');e4.id='err';e4.setAttribute('role','alert');c4.appendChild(e4);S.appendChild(c4)}
 else{var bc=el('div','box');bc.appendChild(el('h3','','Pagar com cartão'));bc.appendChild(el('p','note','Pagamento seguro pelo Mercado Pago. Os dados do cartão vão direto para o Mercado Pago; a Batida de Açaí não vê nem guarda o número do cartão.'));var cb=el('div');cb.id='cardBox';bc.appendChild(cb);var e3=el('p','err');e3.id='err';e3.setAttribute('role','alert');bc.appendChild(e3);S.appendChild(bc);mountCard()}}
 
 function check(){var n=(sv.nome||'').trim(),p=(sv.fone||'').replace(/\D/g,'');if(!bottles())return {msg:'Sua sacola está vazia.'};if(n.length<2)return {msg:'Digite seu nome.',f:'nome'};if(p.length<10)return {msg:'Digite seu WhatsApp com DDD.',f:'fone'};if(!dateIso())return {msg:'Escolha a data de entrega.',f:'dcus'};return null}
@@ -172,6 +175,26 @@ function summary(){return M.flavors.filter(function(f){return Q[f.id]}).map(func
 function sendPix(){var v=check();if(v){showErr(v.msg);return}busy=true;var g=$('#gopix');g.disabled=true;g.textContent='Enviando pedido…';showErr('');var o=orderData(),tot=total('pix'),sm=summary(),d=o.delivery;
 API.place({p_name:o.name,p_phone:o.phone,p_items:o.items,p_delivery:o.delivery,p_method:'pix',p_addr:o.addr,p_note:o.note}).then(function(r){busy=false;keep();var val=r&&r.valor?Number(r.valor):tot;done('pix',{valor:val,sm:sm,d:d})},function(e){busy=false;g.disabled=false;g.textContent='Fazer pedido · '+brl(total());showErr(String(e&&e.message||e).replace(/^Error:\s*/,'')||'Não foi possível enviar. Tente de novo.')})}
 
+function sendMP(){var v=check();if(v){showErr(v.msg);return}busy=true;var g=$('#gomp');g.disabled=true;g.textContent='Abrindo o Mercado Pago…';showErr('');keep();
+var fail=function(e){busy=false;g.disabled=false;g.textContent='Ir para o Mercado Pago · '+brl(total());showErr(String(e&&e.message||e).replace(/^Error:\s*/,'')||'Não foi possível abrir o Mercado Pago. Tente de novo.')};
+API.mp({order:orderData()}).then(function(r){if(!r||!r.url){fail('');return}try{sessionStorage.setItem('batida-mp-volta',JSON.stringify({dsel:dsel,dcus:sv.dcus,obs:sv.obs}))}catch(e){}API.go(r.url);setTimeout(function(){busy=false;g.disabled=false;g.textContent='Ir para o Mercado Pago · '+brl(total())},8000)},fail)}
+
+/* Volta do Mercado Pago: confere o pagamento no servidor antes de dizer que deu certo */
+function backFromMP(){var qs;try{qs=new URLSearchParams(location.search)}catch(e){return false}if(!qs.get('mp'))return false;
+var ref=qs.get('external_reference')||'',pid=qs.get('payment_id')||qs.get('collection_id')||'';if(API.clean)try{API.clean()}catch(e){}
+if(!/^[0-9a-f-]{36}$/i.test(ref)||!hasMP())return false;
+try{var vb=JSON.parse(sessionStorage.getItem('batida-mp-volta')||'{}')||{};if(vb.dsel)dsel=vb.dsel;if(vb.dcus)sv.dcus=vb.dcus;if(vb.obs)sv.obs=vb.obs}catch(e){}
+view='wait';$('#sheet').hidden=false;document.body.style.overflow='hidden';var S=$('#sheet');S.textContent='';S.appendChild(head('Pagamento'));var bw=el('div','box ok');bw.appendChild(el('div','big','⏳'));bw.appendChild(el('h2','','Confirmando seu pagamento…'));bw.appendChild(el('p','note','Só um instante, estamos conferindo com o Mercado Pago.'));S.appendChild(bw);say('Confirmando seu pagamento');
+var go=function(){API.mp({confirm:{ref:ref,payment_id:pid}}).then(function(r){var st=r&&r.status;
+var sm=(r.itens||[]).map(function(x){var f=fl(x.fl);return x.qty+' '+(f?f.name.trim():'garrafa')}).join(', '),d=r.entrega?iso(Number(r.entrega)+12*3600e3):dateIso();
+if(st==='approved'||st==='pending'||st==='in_process'||st==='authorized'){Q={};try{sessionStorage.removeItem('batida-sacola');sessionStorage.removeItem('batida-mp-volta')}catch(e){}done('mp',{valor:Number(r.valor)||0,status:st==='approved'?'approved':'pending',sm:sm,d:d});return}
+if(!bottles()){S.textContent='';S.appendChild(head('Pagamento'));var bn=el('div','box ok');bn.appendChild(el('div','big','⚠️'));bn.appendChild(el('h2','','Pagamento não concluído'));bn.appendChild(el('p','note','Nada foi cobrado. Escolha seus sabores de novo para fazer o pedido.'));var vb2=el('button','btn alt','Voltar ao cardápio');vb2.type='button';vb2.onclick=closeSheet;bn.appendChild(vb2);S.appendChild(bn);say('Pagamento não concluído');return}
+view='pay';pay='mp';renderSheet();showErr(st==='rejected'?'O Mercado Pago recusou o pagamento. Tente de novo ou escolha outra forma de pagamento.':'O pagamento não foi concluído. Tente de novo ou escolha outra forma de pagamento.')},
+function(e){S.textContent='';S.appendChild(head('Pagamento'));var be=el('div','box ok');be.appendChild(el('div','big','⚠️'));be.appendChild(el('h2','','Não deu para confirmar agora'));be.appendChild(el('p','note',String(e&&e.message||e).replace(/^Error:\s*/,'')||'Se o pagamento saiu, seu pedido entra sozinho em instantes.'));
+var tr=el('button','btn alt','Tentar de novo');tr.type='button';tr.onclick=function(){S.textContent='';S.appendChild(head('Pagamento'));S.appendChild(bw);go()};be.appendChild(tr);
+if(M.zap){var z=String(M.zap).replace(/\D/g,'');if(z.length<=11)z='55'+z;var wa=el('a','btn ghost','Falar no WhatsApp');wa.href='https://wa.me/'+z+'?text='+encodeURIComponent('Oi! Paguei meu pedido pelo Mercado Pago no site e não apareceu a confirmação.');wa.target='_blank';wa.rel='noopener';wa.style.cssText='display:flex;align-items:center;justify-content:center;text-decoration:none';be.appendChild(wa)}
+S.appendChild(be)})};go();return true}
+
 function loadMP(){return new Promise(function(res,rej){if(window.MercadoPago)return res();var s=document.createElement('script');s.src='https://sdk.mercadopago.com/js/v2';s.onload=function(){window.MercadoPago?res():rej(new Error('sdk'))};s.onerror=function(){rej(new Error('sdk'))};document.head.appendChild(s)})}
 function mountCard(){var box=$('#cardBox');box.textContent='Carregando o pagamento com cartão…';var amount=Math.round(total('cartao')*100)/100,sm=summary(),d=dateIso();
 loadMP().then(function(){box.textContent='';var mp=new window.MercadoPago(M.mp,{locale:'pt-BR'});var dark=document.documentElement.getAttribute('data-theme')==='dark';
@@ -179,11 +202,11 @@ return mp.bricks().create('cardPayment','cardBox',{initialization:{amount:amount
 callbacks:{onReady:function(){},onError:function(e){console.warn('[cartão]',e)},onSubmit:function(fd){showErr('');return new Promise(function(resolve,reject){var v=check();if(v){showErr(v.msg);reject();return}
 API.card({order:orderData(),card:fd}).then(function(r){resolve();keep();done('cartao',{valor:r.valor||amount,status:r.status,sm:sm,d:d})},function(e){showErr(String(e&&e.message||e).replace(/^Error:\s*/,''));reject()})})}}})}).then(function(b){brick=b},function(){box.textContent='';showErr('Não deu para carregar o pagamento com cartão. Confira a internet ou pague no Pix.')})}
 
-function done(kind,r){unmountCard();var S=$('#sheet');S.textContent='';S.appendChild(head('Pedido feito'));var bx=el('div','box ok');var app=r.status==='approved'||kind==='pix';
-bx.appendChild(el('div','big',kind==='cartao'?(r.status==='approved'?'✅':'⏳'):'✅'));
-bx.appendChild(el('h2','',kind==='cartao'?(r.status==='approved'?'Pagamento aprovado!':'Pagamento em análise'):'Pedido recebido!'));
+function done(kind,r){unmountCard();view='done';var S=$('#sheet');S.hidden=false;document.body.style.overflow='hidden';S.textContent='';S.appendChild(head('Pedido feito'));var bx=el('div','box ok');var app=r.status==='approved'||kind==='pix';var mpk=kind==='cartao'||kind==='mp';
+bx.appendChild(el('div','big',mpk?(r.status==='approved'?'✅':'⏳'):'✅'));
+bx.appendChild(el('h2','',mpk?(r.status==='approved'?'Pagamento aprovado!':'Pagamento em análise'):'Pedido recebido!'));
 bx.appendChild(el('p','',r.sm+' para '+whenTxt(r.d)+'. Total: '+brl(r.valor)+'.'));
-if(kind==='cartao')bx.appendChild(el('p','note',r.status==='approved'?'Seu pedido já está pago. Obrigado pela preferência!':'O Mercado Pago está analisando o pagamento. Assim que aprovar, o pedido fica pago sozinho. Obrigado!'));
+if(mpk)bx.appendChild(el('p','note',r.status==='approved'?'Seu pedido já está pago. Obrigado pela preferência!':kind==='mp'?'O Mercado Pago ainda está confirmando o pagamento. Assim que aprovar, seu pedido entra sozinho. Obrigado!':'O Mercado Pago está analisando o pagamento. Assim que aprovar, o pedido fica pago sozinho. Obrigado!'));
 else{bx.appendChild(el('p','note','Agora é só pagar pelo Pix: abra o app do seu banco, escolha pagar com Pix e leia o QR Code ou use o copia e cola.'));
 var code=pixMake(r.valor);var q=el('div','qr');try{q.innerHTML=QR.svg(code,232)}catch(e){}bx.appendChild(q);var pc=el('div','pix',code);bx.appendChild(pc);
 var cp=el('button','btn alt','Copiar código Pix');cp.type='button';cp.onclick=function(){var ok=function(){cp.textContent='Copiado! Cole no app do seu banco';say('Código Pix copiado')};var sel=function(){var rg=document.createRange();rg.selectNodeContents(pc);var s=getSelection();s.removeAllRanges();s.addRange(rg);cp.textContent='Segure no código para copiar'};if(navigator.clipboard)navigator.clipboard.writeText(code).then(ok,sel);else sel()};bx.appendChild(cp);
@@ -193,8 +216,8 @@ var nv=el('button','btn ghost','Fazer outro pedido');nv.type='button';nv.onclick
 function start(){try{sv=JSON.parse(localStorage.getItem('batida-cliente')||'{}')||{}}catch(e){sv={}}try{Q=JSON.parse(sessionStorage.getItem('batida-sacola')||'{}')||{}}catch(e){Q={}}
 if(!API){$('#list').textContent='';$('#list').appendChild(el('p','load','Abra pelo link de pedidos.'));return}
 API.menu().then(function(m){M=m||{flavors:[]};M.flavors=(M.flavors||[]).filter(function(f){return (f.name||'').trim()});Object.keys(Q).forEach(function(k){if(!fl(k))delete Q[k]});
-var ch=$('#chips');ch.textContent='';ch.appendChild(el('span','chip','🛵 Entrega'));ch.appendChild(el('span','chip ok','💠 Pix'));if(hasCard())ch.appendChild(el('span','chip ok','💳 Cartão'));
-if(!M.flavors.length){$('#list').textContent='';$('#list').appendChild(el('p','load','Nenhum sabor disponível agora. Volte mais tarde!'));return}renderMenu()},
+var ch=$('#chips');ch.textContent='';ch.appendChild(el('span','chip','🛵 Entrega'));ch.appendChild(el('span','chip ok','💠 Pix'));if(hasCard())ch.appendChild(el('span','chip ok','💳 Cartão'));if(hasMP())ch.appendChild(el('span','chip ok','🤝 Mercado Pago'));
+if(!M.flavors.length){$('#list').textContent='';$('#list').appendChild(el('p','load','Nenhum sabor disponível agora. Volte mais tarde!'));backFromMP();return}renderMenu();backFromMP()},
 function(){$('#list').textContent='';$('#list').appendChild(el('p','load','Não foi possível carregar o cardápio. Verifique sua internet e tente de novo.'))})}
 $('#bagbtn').onclick=function(){openSheet('bag')};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
