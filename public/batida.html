@@ -140,7 +140,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="stctl"><label id="stfl" style="margin-top:0">Mexer na mochila: escolha o sabor</label><div class="fl" id="stseg" role="radiogroup" aria-labelledby="stfl"></div>
 <div class="row" style="margin-top:10px;align-items:center"><input id="stq" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de garrafas" style="flex:.6"><button class="btn small" id="stadd" style="flex:1.4">Coloquei na mochila</button></div>
 <div class="row" style="margin-top:8px"><button class="btn ghost small" id="stback" style="flex:1">Voltou pra casa</button><button class="btn ghost small" id="stset" style="flex:1">Corrigir</button></div>
-<p class="sub" style="margin:8px 0 0">"Voltou pra casa" devolve as livres para o freezer. "Corrigir" acerta a contagem.</p>
+<p class="sub" style="margin:8px 0 0">Pedido marcado "Pronto" entra na mochila sozinho, separado das livres. "Corrigir": digite só as livres.</p>
 </div></div>
 <div class="card" aria-live="polite" id="fzc"><h2>🧊 Estoque do freezer</h2>
 <p class="sub" style="margin:0 0 10px">Garrafas prontas em casa. "+ Fiz" soma aqui; "Coloquei na mochila" tira daqui.</p>
@@ -847,6 +847,8 @@ var t=o.deliveredAt||0,best=null,bd=6e5;sales.forEach(function(x){if(cids.indexO
 function undoDeliver(list){list.forEach(function(o){var s=saleOf(o);if(s)delSale(s);updOrder(o,{status:o.readyAt?'ready':'todo',deliveredAt:null})});ofl='todo';setONote('↩ Entrega desfeita: o pedido voltou para "A fazer" e a venda foi retirada.')}
 function setONote(t){oNote={t:t,u:Date.now()+6000};renderOrders();setTimeout(function(){if(oNote&&Date.now()>=oNote.u){oNote=null;renderOrders()}},6100)}
 function deliverAll(list,btn){if(obusy)return;obusy=true;if(btn)btn.disabled=true;var o0=list[0];
+// entregue direto sem passar por "Pronto": as garrafas do pedido não estavam entre as livres da mochila
+var mv=false;list.forEach(function(o){if(o.status==='todo'){allocReady(o);mv=true}});if(mv){saveNow();renderStock()}
 clientFor(o0.name,o0.phone).then(function(c){var ch=Promise.resolve();list.forEach(function(o){ch=ch.then(function(){if(c)addSale(c,o.qty,o.method,o.due,o.paid?(o.paidAt||Date.now()):0,flOf(o),o.id);return updOrder(o,{status:'done',deliveredAt:Date.now()})})});return ch}).then(function(){obusy=false},function(){obusy=false})}
 function gItems(list){return list.map(function(o){return o.qty+' '+flName(flOf(o)).toLowerCase()}).join(' e ')}
 function gMsg(list){var o=list[0],nm=(o.name||'').trim().split(' ')[0],tq=list.reduce(function(t,x){return t+num(x.qty)},0);
@@ -866,10 +868,13 @@ t+='\n\nValor: '+brl(v)+(o.method==='fiado'?' (pagamento dia '+fd(o.due)+')':'')
 return t+'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(v)}
 function freeReady(o){if(o.status!=='ready')return 0;var t=bToday();if(o.readyAt&&bday(o.readyAt)>=t)return 0;
 var q=Math.max(1,Math.round(num(o.qty))||1),fid=flOf(o);setProd(prodToday(fid)+q,fid,true);return q}
-function allocReady(x,r){var f=flOf(x),q=Math.max(1,Math.round(num(x.qty))||1);r=r||{};var fr=Math.max(0,freeToday(f)-(r[f]||0)),fromBag=Math.min(q,fr),t=Math.min(q-fromBag,frz(f));if(t){casaAdd(f,-t);bagAdd(f,t)}r[f]=(r[f]||0)+q;return t}
-function markReady(list){var now=Date.now(),r={},n=0;list.forEach(function(x){if(x.status!=='todo')return;var t=allocReady(x,r);n+=t;updOrder(x,{status:'ready',readyAt:now,fzq:t||null,fzm:t?1:null})});
-if(n){saveNow();renderStock();setONote('🎒 '+plural(n,'garrafa saiu','garrafas saíram')+' de casa e '+(n===1?'foi':'foram')+' para a mochila, separada'+(n===1?'':'s')+' para o pedido.')}}
-function unreadyOne(x){if(x.status!=='ready')return 0;if(rdOld(x))return freeReady(x);var t=fzOf(x),f=flOf(x);if(t){if(x.fzm){var bk=Math.min(t,prodToday(f));bagAdd(f,-bk);casaAdd(f,bk)}else casaAdd(f,t);saveNow();renderStock()}return 0}
+// Pedido "Pronto": as garrafas do pedido entram na mochila como SEPARADAS, por cima das livres (as livres não mudam).
+// Tira do freezer o que tiver lá desse sabor; devolve {t: quanto saiu do freezer, q: quanto entrou na mochila}.
+function allocReady(x){var f=flOf(x),q=Math.max(1,Math.round(num(x.qty))||1),t=Math.min(q,frz(f));if(t)casaAdd(f,-t);bagAdd(f,q);return {t:t,q:q}}
+function markReady(list){var now=Date.now(),n=0,c=0;list.forEach(function(x){if(x.status!=='todo')return;var a=allocReady(x);n+=a.q;c+=a.t;updOrder(x,{status:'ready',readyAt:now,fzq:a.t||null,fzm:1,bq:a.q})});
+if(n){saveNow();renderStock();setONote('🎒 '+plural(n,'garrafa do pedido entrou','garrafas do pedido entraram')+' na mochila como separada'+(n===1?'':'s')+'. As livres não mudam.'+(c?' ('+plural(c,'saiu','saíram')+' do freezer.)':''))}}
+function unreadyOne(x){if(x.status!=='ready')return 0;if(rdOld(x))return freeReady(x);var t=fzOf(x),f=flOf(x),bq=x.bq!=null?Math.max(0,Math.round(num(x.bq))||0):(x.fzm?t:0),ch=false;
+if(bq){bagAdd(f,-Math.min(bq,prodToday(f)));ch=true}if(t){casaAdd(f,t);ch=true}if(ch){saveNow();renderStock()}return 0}
 function toastO(q){var t=$('#otv');if(t){t.textContent='✔ '+q+(q===1?' garrafa separada voltou':' garrafas separadas voltaram')+' para o estoque de hoje.';setTimeout(oTotal,3500)}}
 function oEditor(o){
 var inp=function(v,lab,mode){var e=document.createElement('input');e.value=v==null?'':v;e.setAttribute('aria-label',lab);if(mode)e.inputMode=mode;return e};
@@ -888,8 +893,8 @@ var pl=el('label','ck');pl.style.cssText='display:flex;align-items:center;gap:10
 var a=el('div','acts');a.style.marginTop='12px';
 var sv=el('button','btn small','Salvar correções');sv.onclick=function(){
 var mm=m.value,pd=pc.checked;if(pd&&mm==='fiado')mm='pix';var nd=fromIso(dt.value),stv=o.status!=='done'?ssel.value:o.status,back=0;
-var fzu={};if(o.status==='ready'&&(stv==='todo'||sod(nd)>sod(o.delivery||0))){back=unreadyOne(o);stv='todo';fzu={fzq:null,fzm:null}}
-else if(o.status==='todo'&&stv==='ready'){var tk=allocReady(o,{});fzu={fzq:tk||null,fzm:tk?1:null};if(tk)saveNow()}
+var fzu={};if(o.status==='ready'&&(stv==='todo'||sod(nd)>sod(o.delivery||0))){back=unreadyOne(o);stv='todo';fzu={fzq:null,fzm:null,bq:null}}
+else if(o.status==='todo'&&stv==='ready'){var tk=allocReady(o);fzu={fzq:tk.t||null,fzm:1,bq:tk.q};saveNow()}
 if(back)toastO(back);
 updOrder(o,Object.assign(fzu,o.status!=='done'?{status:stv,readyAt:stv==='ready'?(o.readyAt||Date.now()):null}:{},{fl:fsel.value,name:n.value.trim()||o.name,phone:ph.value.trim(),qty:Math.max(1,Math.round(num(q.value))||1),delivery:fromIso(dt.value),method:mm,due:mm==='fiado'&&!pd?fromIso(d.value):null,addr:ad.value.trim(),note:nt.value.trim(),paid:pd,paidAt:pd?(o.paidAt||Date.now()):null}));oEdit=null;renderOrders()};
 var cc=el('button','btn ghost small','Cancelar');cc.onclick=function(){oEdit=null;renderOrders()};
@@ -969,7 +974,7 @@ if(open.length){var b2=el('button','btn small'+(hasTodo?' ghost':''),'Entregue')
 var dg=waNum(o);var w=waLink(el('a','btn small ghost','WhatsApp'),dg,gMsg(L));a.appendChild(w);
 var mo=el('button','btn small ghost',xo?'✕ Fechar':'⋯ Mais');mo.type='button';mo.setAttribute('aria-expanded',String(xo));mo.onclick=function(){if(oMore[g.k]===1)delete oMore[g.k];else oMore[g.k]=1;renderOrders()};a.appendChild(mo);
 if(open.some(function(x){return !x.paid})){var bp=el('button','btn small ghost','Já pagou');bp.onclick=function(){open.forEach(function(x){if(!x.paid)updOrder(x,{paid:true,paidAt:Date.now(),method:x.method==='fiado'?'pix':x.method,due:null})})};a2.insertBefore(bp,a2.firstChild)}
-if(open.some(function(x){return x.status==='ready'})){var bu=el('button','btn ghost small','Voltar para a fazer');bu.onclick=function(){var back=0;open.forEach(function(x){if(x.status==='ready'){back+=unreadyOne(x);updOrder(x,{status:'todo',readyAt:null,fzq:null,fzm:null})}});if(back)toastO(back)};a2.appendChild(bu)}
+if(open.some(function(x){return x.status==='ready'})){var bu=el('button','btn ghost small','Voltar para a fazer');bu.onclick=function(){var back=0;open.forEach(function(x){if(x.status==='ready'){back+=unreadyOne(x);updOrder(x,{status:'todo',readyAt:null,fzq:null,fzm:null,bq:null})}});if(back)toastO(back)};a2.appendChild(bu)}
 if(oad){var mp=el('a','btn small ghost','Mapa');mp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(oad);mp.target='_blank';mp.rel='noopener';a2.appendChild(mp)}
 if(open.length&&dg){var sa=el('a','btn small ghost','Saiu para entrega');var fn=(o.name||'').trim().split(' ')[0];sa.href=waUrl(dg,'Olá'+(fn?', '+fn:'')+'! Seu pedido de batida de açaí ('+L.filter(function(x){return x.status!=='done'}).map(function(x){return x.qty+' '+flName(flOf(x))}).join(', ')+') saiu para entrega e já já chega aí!');sa.target='_blank';sa.rel='noopener';a2.appendChild(sa)}
 var prb=el('button','btn small ghost','🖨️ Imprimir');prb.type='button';prb.onclick=function(){printRaw(receipt(L))};a2.appendChild(prb);
@@ -1089,7 +1094,7 @@ function stQty(){var q=Math.round(num($('#stq').value));if(!q){$('#stq').focus()
 function stSay(t){var w=$('#stw');w.textContent=t;w.style.color='var(--bad)';w.style.fontWeight='700'}
 $('#stadd').onclick=function(){var q=stQty();if(!q)return;var h=frz(stFl);if(q>h){stSay('Em casa só tem '+plural(h,'garrafa','garrafas')+' de '+flName(stFl).trim()+'. Se fez agora, lance em Mais → Estoque → "Produzi hoje".');return}casaAdd(stFl,-q);bagAdd(stFl,q);$('#stq').value='';stockSave()};
 $('#stback').onclick=function(){var q=stQty();if(!q)return;var lf=freeToday(stFl);if(q>lf){stSay('Na mochila só tem '+plural(Math.max(0,lf),'garrafa livre','garrafas livres')+' de '+flName(stFl).trim()+'. As separadas para pedidos não voltam.');return}bagAdd(stFl,-q);casaAdd(stFl,q);$('#stq').value='';stockSave()};
-$('#stset').onclick=function(){var v=$('#stq').value.trim();if(v===''){$('#stq').focus();stSay('Digite quantas garrafas de '+flName(stFl).trim()+' estão na mochila agora (contando as de pedidos) e toque em "Corrigir".');return}var nv=Math.max(0,parseInt(v,10)||0);bagAdd(stFl,nv-bagNow(stFl));$('#stq').value='';stockSave()};
+$('#stset').onclick=function(){var v=$('#stq').value.trim();if(v===''){$('#stq').focus();stSay('Digite quantas garrafas LIVRES de '+flName(stFl).trim()+' estão na mochila agora (sem contar as dos pedidos prontos) e toque em "Corrigir".');return}var nv=Math.max(0,parseInt(v,10)||0);bagAdd(stFl,nv+dueToday(stFl)-bagNow(stFl));$('#stq').value='';stockSave()};
 $('#stall').onclick=function(){if(Date.now()-(window.__ct||0)<700)return;window.__ct=Date.now();var n=0;fls().forEach(function(f){var l=freeToday(f.id);if(l>0){bagAdd(f.id,-l);casaAdd(f.id,l);n+=l}});if(n){stockSave();var w=$('#stw');w.style.color='';w.textContent='✔ '+plural(n,'garrafa voltou','garrafas voltaram')+' para casa.'}};
 var fzF='all';
 function frz(fid){var z=P.frz||{};if(fid)return Math.max(0,Number(z[fid])||0);return Object.keys(z).reduce(function(t,k){return t+Math.max(0,Number(z[k])||0)},0)}
