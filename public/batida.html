@@ -250,6 +250,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="calcnote" id="linku" style="word-break:break-all;font-weight:700"></div>
 <div class="acts" style="margin-top:8px"><button class="btn small" id="linkcp" type="button">Copiar link</button><a class="btn small ghost" id="linkwa" target="_blank" rel="noopener">Mandar no WhatsApp / Status</a><a class="btn small ghost" id="linkop" target="_blank" rel="noopener">Abrir</a></div>
 <p class="sub" style="margin:8px 0 0">Foto, preço, descrição e quais sabores aparecem no link: Mais → Cardápio. Seu WhatsApp e a chave do Mercado Pago: Mais → Conta.</p></div>
+<div class="card" id="prc"><h2>🖨️ Impressora Bluetooth</h2>
+<p class="sub" style="margin:0 0 8px">No Android, use o app <b>RawBT</b> (grátis na Play Store): abra o RawBT, pareie a impressora e escolha ela lá. Depois é só tocar em imprimir aqui no app (no pedido: "⋯ Mais" → "🖨️ Imprimir").</p>
+<label style="margin-top:0">Largura do papel</label><div class="chips" id="prwseg" role="group" aria-label="Largura do papel"><button type="button" data-w="32">58 mm</button><button type="button" data-w="48">80 mm</button></div>
+<div class="acts" style="margin-top:10px"><button class="btn small" type="button" id="prtest">🖨️ Imprimir teste</button><a class="btn small ghost" href="https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter" target="_blank" rel="noopener">Baixar o RawBT</a></div>
+<p class="sub" id="prmsg" style="margin:8px 0 0"></p></div>
 <div class="card" id="lkcfg"><h2>Link de pedidos: configurações</h2>
 <label for="lkzap" style="margin-top:0">Seu WhatsApp (o cliente manda o comprovante do Pix)</label><input id="lkzap" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000">
 <label for="lkmp">Mercado Pago: chave pública (Public Key)</label><input id="lkmp" placeholder="APP_USR-..." autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -649,6 +654,32 @@ if(rows.length>3){var mb=el('button','btn ghost small',cobAll?'Mostrar só 3':'V
 renderNext(today);notifyDue(rows.length,totV);
 $('#cobh').textContent='🔔 Cobrar hoje ('+rows.length+')'}
 var METHOD={pix:'Pix',cartao:'Cartão',fiado:'Pagar depois'};
+/* Impressora térmica Bluetooth pelo app RawBT (Android). Texto sem acentos: muitas impressoras trocam acento por símbolo. */
+function prW(){try{return localStorage.getItem('batida-prw')==='48'?48:32}catch(e){return 32}}
+function asc(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E\n]/g,'')}
+function prWrap(t,w){var out=[];asc(t).split('\n').forEach(function(par){var line='';par.split(/\s+/).forEach(function(wd){if(!wd)return;while(wd.length>w){if(line){out.push(line);line=''}out.push(wd.slice(0,w));wd=wd.slice(w)}if(!line)line=wd;else if((line+' '+wd).length<=w)line+=' '+wd;else{out.push(line);line=wd}});if(line)out.push(line)});return out}
+function prC(t,w){t=asc(t).slice(0,w);return ' '.repeat(Math.max(0,Math.floor((w-t.length)/2)))+t}
+function prLR(a,b,w){a=asc(a);b=asc(b);if(a.length+b.length+1>w)a=a.slice(0,Math.max(0,w-b.length-1));return a+' '.repeat(Math.max(1,w-a.length-b.length))+b}
+function prBRL(v){return 'R$ '+(Math.round(v*100)/100).toFixed(2).replace('.',',')}
+function p2(n){return (n<10?'0':'')+n}
+function prDate(d){return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()}
+function receipt(L,test){var w=prW(),o=L[0],eq='='.repeat(w),ds='-'.repeat(w),r=[],now=new Date(),tot=0,gq=0;
+r.push(eq,prC('JHEVI SWEET',w),prC('Batida de Acai',w),eq,prC(test?'IMPRESSAO DE TESTE':'PEDIDO',w),prC('DOCUMENTO SEM VALOR FISCAL',w),ds);
+r.push(prLR('Data: '+prDate(now),'Hora: '+p2(now.getHours())+':'+p2(now.getMinutes()),w));
+if(o.delivery)r.push('Entrega: '+prDate(new Date(o.delivery)));
+r=r.concat(prWrap('Cliente: '+(o.name||'Cliente'),w));if(o.phone)r.push('Fone: '+o.phone);if(o.addr)r=r.concat(prWrap('Endereco: '+o.addr,w));
+r.push(ds,prLR('QTD ITEM','TOTAL',w));
+L.forEach(function(x){var q=num(x.qty),u=unitP(flOf(x),x.method),v=q*u;tot+=v;gq+=q;var ls=prWrap(q+'x  '+flName(flOf(x)).trim(),w-11);ls.forEach(function(l,i){r.push(i===ls.length-1?prLR(l,prBRL(v),w):l)});r.push('    ('+prBRL(u)+' cada)')});
+r.push(ds,'Garrafas: '+gq,prLR('TOTAL',prBRL(tot),w),'Pagamento: '+asc(METHOD[o.method]||'Pix')+(L.every(function(x){return x.paid})?' - PAGO':' - A RECEBER'));
+if(o.note)r=r.concat(prWrap('Obs: '+o.note,w));
+r.push(eq,prC('Obrigado pela preferencia!',w),prC('Peca pelo link:',w),prC('batida-de-acai.vercel.app/pedir',w),eq,'','','');
+return r.map(asc).join('\n')}
+function printRaw(text){window.__lastPrint=text;var u='intent:'+encodeURIComponent(text)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';try{(window.top||window).location.href=u}catch(e){location.href=u}}
+function renderPrw(){var g=$('#prwseg');if(!g)return;[].forEach.call(g.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(Number(b.getAttribute('data-w'))===prW()));b.onclick=function(){try{localStorage.setItem('batida-prw',b.getAttribute('data-w'))}catch(e){}renderPrw()}})}
+renderPrw();
+if($('#prtest'))$('#prtest').onclick=function(){var F=fls().filter(function(f){return (f.name||'').trim()});var a=F.filter(function(f){return /nutella/i.test(f.name)})[0]||F[0],b=F.filter(function(f){return /morango/i.test(f.name)&&f!==a})[0]||F[1]||F[0];
+var L=[{qty:2,fl:a.id,method:'pix',paid:true,name:'Cliente Teste',phone:'(11) 90000-0000',addr:'Rua Exemplo, 123 - Centro',delivery:Date.now(),note:'Teste de impressao'},{qty:1,fl:b.id,method:'pix',paid:true}];
+$('#prmsg').textContent='Abrindo o RawBT… Se não abrir, instale o RawBT pela Play Store.';printRaw(receipt(L,true))};
 function cSales(c){return sales.filter(function(s){return s.clientId===c.id}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)})}
 function owed(l){return l.filter(pend).reduce(function(t,s){return t+val(s)},0)}
 function addSale(c,qty,method,due,pre,fl,oid,free){
@@ -941,6 +972,7 @@ if(open.some(function(x){return !x.paid})){var bp=el('button','btn small ghost',
 if(open.some(function(x){return x.status==='ready'})){var bu=el('button','btn ghost small','Voltar para a fazer');bu.onclick=function(){var back=0;open.forEach(function(x){if(x.status==='ready'){back+=unreadyOne(x);updOrder(x,{status:'todo',readyAt:null,fzq:null,fzm:null})}});if(back)toastO(back)};a2.appendChild(bu)}
 if(oad){var mp=el('a','btn small ghost','Mapa');mp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(oad);mp.target='_blank';mp.rel='noopener';a2.appendChild(mp)}
 if(open.length&&dg){var sa=el('a','btn small ghost','Saiu para entrega');var fn=(o.name||'').trim().split(' ')[0];sa.href=waUrl(dg,'Olá'+(fn?', '+fn:'')+'! Seu pedido de batida de açaí ('+L.filter(function(x){return x.status!=='done'}).map(function(x){return x.qty+' '+flName(flOf(x))}).join(', ')+') saiu para entrega e já já chega aí!');sa.target='_blank';sa.rel='noopener';a2.appendChild(sa)}
+var prb=el('button','btn small ghost','🖨️ Imprimir');prb.type='button';prb.onclick=function(){printRaw(receipt(L))};a2.appendChild(prb);
 var ce=el('button','btn small ghost',oEdit===g.k?'Fechar correção':'Corrigir');ce.onclick=function(){oEdit=oEdit===g.k?null:g.k;renderOrders()};a2.appendChild(ce);
 if(open.length){var x=el('button','btn ghost small',L.length>1?'Cancelar pedido inteiro':'Cancelar pedido');var ar=false;x.onclick=function(){if(Date.now()-(window.__ct||0)<700)return;if(!ar){ar=true;window.__ct=Date.now();x.textContent='Confirmar?';setTimeout(function(){ar=false;x.textContent=L.length>1?'Cancelar pedido inteiro':'Cancelar pedido'},3000);return}open.forEach(function(z){delOrder(z)})};a2.appendChild(x)}
 else{var ud=el('button','btn small','Desfazer entrega');var ar4=false;ud.onclick=function(){if(Date.now()-(window.__ct||0)<700)return;if(!ar4){ar4=true;window.__ct=Date.now();ud.textContent='Confirmar?';setTimeout(function(){ar4=false;ud.textContent='Desfazer entrega'},3000);return}undoDeliver(L)};a2.appendChild(ud);var u=el('button','btn ghost small','Excluir');var ar2=false;u.onclick=function(){if(Date.now()-(window.__ct||0)<700)return;if(!ar2){ar2=true;window.__ct=Date.now();u.textContent='Confirmar?';setTimeout(function(){ar2=false;u.textContent='Excluir'},3000);return}L.forEach(function(z){delOrder(z)})};a2.appendChild(u)}
@@ -1444,7 +1476,7 @@ var mG=$('#p4'),mP=$('#p2'),mX=document.createElement('section');
 [$('#closec'),card('#sv0'),$('#repc'),card('#xb'),$('#bkpc')].forEach(function(c){if(c)mX.appendChild(c)});
 var shop=$('#shopc');if(shop&&mP)mP.insertBefore(shop,mP.firstChild);var ivc=$('#invc');if(ivc&&mP)mP.insertBefore(ivc,mP.firstChild);
 var mK=document.createElement('section');var pfc=$('#pfc');if(pfc)mK.appendChild(pfc);
-var mC=document.createElement('section');var acc=$('#acctc');if(acc)mC.appendChild(acc);var lkc=$('#lkcfg');if(lkc)mC.appendChild(lkc);[mE,mK,mG,mX,mP,mC].forEach(function(x){if(x){S.more.appendChild(x)}});
+var mC=document.createElement('section');var acc=$('#acctc');if(acc)mC.appendChild(acc);var prc=$('#prc');if(prc)mC.appendChild(prc);var lkc=$('#lkcfg');if(lkc)mC.appendChild(lkc);[mE,mK,mG,mX,mP,mC].forEach(function(x){if(x){S.more.appendChild(x)}});
 var p1=$('#p1');if(p1)p1.hidden=true;
 function showMore(m){if(m==='plan')m='rel';[['estoque',mE],['cardapio',mK],['gastos',mG],['precos',mP],['rel',mX],['conta',mC]].forEach(function(a){if(a[1])a[1].hidden=a[0]!==m});st.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===m)});
 if(m==='gastos'&&typeof window.__renderExp==='function')window.__renderExp();if(m!=='gastos'&&window.__renderExtra)window.__renderExtra();try{localStorage.setItem('batida-more',m)}catch(e){}}
