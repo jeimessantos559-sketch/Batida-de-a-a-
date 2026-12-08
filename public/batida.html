@@ -717,7 +717,12 @@ document.querySelectorAll('#dseg button').forEach(function(b){var d=+b.getAttrib
 if(nq<1){t.textContent='Só cadastrar o cliente, sem venda.';return}
 var fk0=sfKeys()[0],v=brl(Math.max(0,sfKeys().reduce(function(t,k){return t+sfq[k]*unitP(k,pm)},0)-($('#loyuse')&&$('#loyuse').checked&&fk0?unitP(fk0,pm):0)));
 t.textContent=pm==='cartao'?'Total: '+v+' no cartão (já recebido)':pm==='pix'?'Total: '+v+' no Pix. Fica em aberto até você marcar "Recebi".':'Fica em aberto: '+v+'. Pagamento em '+fd(dueV())+'.';
-$('#swarn').hidden=true;sfKeys().forEach(function(k){var fr=freeToday(k),w=sfq[k];if(w>fr)t.textContent+=fr>0?' Atenção: só '+fr+(fr===1?' garrafa livre':' garrafas livres')+' de '+flName(k)+' hoje.':' Atenção: não há '+flName(k)+' livre hoje.'})}
+$('#swarn').hidden=true;sfKeys().forEach(function(k){var fr=freeToday(k),w=sfq[k];if(w<=fr)return;var need=w-Math.max(0,fr),z=frz(k),nm=flName(k).trim();
+if(z>=need){t.textContent+=' 🧊 '+plural(need,'garrafa','garrafas')+' de '+nm+(need===1?' vai':' vão')+' sair do estoque do freezer (tem '+z+').';return}
+t.textContent+=(fr>0?' Atenção: só '+fr+(fr===1?' garrafa livre':' garrafas livres')+' de '+nm+' hoje.':' Atenção: não há '+nm+' livre hoje.')+(z>0?' No freezer só tem '+z+'.':'')})}
+// Venda sem garrafa livre na mochila: o que faltar sai do estoque do freezer (o que tiver lá).
+function fzPlan(){return sfKeys().map(function(k){var need=Math.max(0,sfq[k]-Math.max(0,freeToday(k)));return {k:k,need:need,t:Math.min(need,frz(k))}}).filter(function(x){return x.t>0})}
+function fzApply(plan){if(!plan.length)return;plan.forEach(function(x){casaAdd(x.k,-x.t);bagAdd(x.k,x.t)});saveNow();renderStock()}
 function sfKeys(){return fls().map(function(f){return f.id}).filter(function(k){return sfq[k]>0})}
 document.querySelectorAll('#pseg button').forEach(function(b){b.onclick=function(){pm=b.getAttribute('data-m');document.querySelectorAll('#pseg button').forEach(function(x){x.setAttribute('aria-checked',x===b)});showTotal()}});
 function dueV(){return dd?nextDue(dd):fromIso($('#dcustom').value)}
@@ -747,30 +752,37 @@ try{$('#wauto').checked=localStorage.getItem('batida-wauto')!=='0'}catch(e){$('#
 $('#wauto').onchange=function(){try{localStorage.setItem('batida-wauto',this.checked?'1':'0')}catch(e){}};
 $('#wax').onclick=function(){$('#wabox').hidden=true};
 var sOk=false;
-function stockMsg(fid,want){var pr=prodToday(fid),sd=soldPool(fid),du=dueToday(fid),left=pr-sd,fr=left-du,nm=flName(fid);
+function stockMsg(fid,want){var pr=prodToday(fid),sd=soldPool(fid),du=dueToday(fid),left=pr-sd,fr=left-du,nm=flName(fid).trim();
 if(want<=fr)return null;
-if(pr===0)return ['Sem '+nm+' na mochila','Você não colocou nenhuma garrafa de '+nm+' na mochila hoje.'+(du?' E há '+du+' separada(s) para pedidos prontos.':'')];
-if(left<=0)return ['Acabou o '+nm,'As '+pr+' garrafas de '+nm+' da mochila já foram vendidas.'];
-if(fr<=0)return ['Garrafa separada','As '+left+' garrafa(s) de '+nm+' que sobraram estão separadas para pedidos prontos ('+du+'). Se vender, vai faltar para algum pedido.'];
-return ['Estoque insuficiente','Só tem '+fr+' garrafa(s) de '+nm+' livre(s) para vender'+(du?' ('+du+' separada(s) para pedidos prontos)':'')+', e você está vendendo '+want+'.']}
+var need=want-Math.max(0,fr),z=frz(fid);
+// Tem no freezer: avisa que vai sair de lá (não é erro)
+if(z>=need)return ['Vai sair do estoque do freezer',(pr===0?'Não tem '+nm+' na mochila hoje.':fr>0?'Só '+plural(fr,'garrafa livre','garrafas livres')+' de '+nm+' na mochila.':'Não sobrou '+nm+' livre na mochila.')+' Ao salvar, '+plural(need,'garrafa sai','garrafas saem')+' do estoque do freezer ('+z+' → '+(z-need)+').','fz'];
+var fzt=z>0?' No freezer só tem '+z+': '+(z===1?'ela sai':'elas saem')+' do estoque e '+plural(need-z,'garrafa fica','garrafas ficam')+' sem estoque.':' O freezer também está sem '+nm+'.';
+if(pr===0)return ['Sem '+nm+' na mochila'+(z?'':' e no freezer'),'Você não colocou nenhuma garrafa de '+nm+' na mochila hoje.'+(du?' E há '+du+' separada(s) para pedidos prontos.':'')+fzt];
+if(left<=0)return ['Acabou o '+nm,(pr===1?'A garrafa de '+nm+' da mochila já foi vendida.':'As '+pr+' garrafas de '+nm+' da mochila já foram vendidas.')+fzt];
+if(fr<=0)return ['Garrafa separada','As '+left+' garrafa(s) de '+nm+' que sobraram estão separadas para pedidos prontos ('+du+'). Se vender, vai faltar para algum pedido.'+fzt];
+return ['Estoque insuficiente','Só tem '+fr+' garrafa(s) de '+nm+' livre(s) para vender'+(du?' ('+du+' separada(s) para pedidos prontos)':'')+', e você está vendendo '+want+'.'+fzt]}
 $('#swok').onclick=function(){sOk=true;$('#swarn').hidden=true;$('#add').click()};
 $('#swno').onclick=function(){$('#swarn').hidden=true};
 $('#add').onclick=function(){
 var n=$('#cn').value.trim();if(!n){$('#cn').focus();return}
-if(nq>0&&!sOk){var w=null;sfKeys().some(function(k){w=stockMsg(k,sfq[k]);return !!w});if(w){$('#swt').textContent='⚠ '+w[0];$('#swm').textContent=w[1];$('#swarn').hidden=false;$('#swarn').scrollIntoView({block:'center'});return}}
+if(nq>0&&!sOk){var ws=[];sfKeys().forEach(function(k){var m=stockMsg(k,sfq[k]);if(m)ws.push(m)});if(ws.length){var bad=ws.filter(function(m){return m[2]!=='fz'}),onlyFz=!bad.length,w0=onlyFz?ws[0]:bad[0];
+$('#swt').textContent=(onlyFz?'🧊 ':'⚠ ')+w0[0];$('#swt').className=onlyFz?'':'bad';$('#swarn').style.borderColor=onlyFz?'var(--brand)':'var(--bad)';
+var sm=$('#swm');sm.textContent='';(onlyFz?ws:[w0].concat(ws.filter(function(m){return m!==w0}))).forEach(function(m,i){var d=el('div','',(i&&m[2]!=='fz'?m[0]+': ':'')+m[1]);if(i)d.style.marginTop='6px';sm.appendChild(d)});
+$('#swok').textContent=onlyFz?'Vender do estoque':'Vender mesmo assim';$('#swarn').hidden=false;$('#swarn').scrollIntoView({block:'center'});return}}
 sOk=false;$('#swarn').hidden=true;
 var nt=$('#co').value.trim(),ph=$('#cp').value.trim();
 if(busy)return;var key=n.toLowerCase();var ex=clients.filter(function(c){return (c.name||'').trim().toLowerCase()===key})[0]||known[key];
-var qn=nq,mm=pm,du=dueV(),fq=sfKeys().map(function(k){return [k,sfq[k]]});var useFree=qn>0&&!!($('#loyuse')&&$('#loyuse').checked);
+var qn=nq,mm=pm,du=dueV(),fq=sfKeys().map(function(k){return [k,sfq[k]]}),fzp=qn>0?fzPlan():[],fzMsg='';var useFree=qn>0&&!!($('#loyuse')&&$('#loyuse').checked);
 var lyb=loyalty(ex),lst=lyb.st+qn-(useFree?1:0),lav=Math.max(0,Math.floor(lst/LOY)-(Math.floor(lyb.st/LOY)-lyb.av)-(useFree?1:0)),loyTxt=qn>0?loyLine(lst,lav):'';
 if(qn>0){var phone=ph||(ex&&ex.phone)||'';var prev=ex?owed(cSales(ex)):0;var val=fq.reduce(function(t,x){return t+x[1]*unitP(x[0],mm)},0);
 var msg=saleMsg(n,fq,mm,du,ex?cSales(ex).filter(pend):[],{free:useFree?1:0,loy:loyTxt});var dg=waNum({phone:phone});var sp=waSplit(msg);var url=waUrl(dg,sp.m);$('#wapix').hidden=!sp.code;if(sp.code)$('#wapix').href=waUrl(dg,sp.code);
 $('#walk').href=url;$('#watx').textContent=dg?'Mensagem com o Pix pronta para '+n+'.':'Este cliente não tem WhatsApp cadastrado. Toque abaixo para escolher o contato.';
 var opened=false;if($('#wauto').checked&&dg){try{opened=!!window.open(url,'_blank')}catch(e){}}
 $('#wabox').hidden=opened&&!!dg&&!sp.code;if(opened)$('#watx').textContent='WhatsApp aberto para '+n+'.'+(sp.code?' Depois de enviar, volte aqui e toque em "2º: enviar Pix Copia e Cola".':'')}
-var done=function(c){if(c&&qn>0)fq.forEach(function(x,i){addSale(c,x[1],mm,du,0,x[0],null,i===0&&useFree?1:0)})};
+var done=function(c){if(c&&qn>0){fq.forEach(function(x,i){addSale(c,x[1],mm,du,0,x[0],null,i===0&&useFree?1:0)});fzApply(fzp)}};fzMsg=fzp.length?' 🧊 Saiu do freezer: '+fzp.map(function(x){return x.t+' '+flName(x.k).trim()}).join(', ')+'.':'';
 if(ex){done(ex)}else{busy=true;$('#add').disabled=true;addClient({type:'client',name:n,phone:ph,note:nt,createdAt:Date.now()}).then(function(c){if(c){known[key]=c;setTimeout(function(){delete known[key]},10000)}done(c)}).then(function(){busy=false;$('#add').disabled=false},function(){busy=false;$('#add').disabled=false})}
-$('#cn').value='';$('#cp').value='';$('#co').value='';sfq={};renderSfQty();renderLoyBox();$('#tv').textContent='✔ Salvo!';setTimeout(showTotal,1800);$('#cn').focus()};
+$('#cn').value='';$('#cp').value='';$('#co').value='';sfq={};renderSfQty();renderLoyBox();$('#tv').textContent='✔ Salvo!'+fzMsg;setTimeout(showTotal,fzMsg?4500:1800);$('#cn').focus()};
 $('#qs').oninput=function(e){q=e.target.value;renderClients()};
 
 var F={yl:'yield',bp:'bpack',bu:'bunits',lb:'label',ot:'other',px:'pix',cd:'card',mg:'margin',fe:'fee'};
