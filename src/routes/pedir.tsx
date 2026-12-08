@@ -72,6 +72,7 @@ function Pedir() {
         <iframe
           src={src}
           title="Faça seu pedido · Jhevi Sweet"
+          allow="web-share; clipboard-write"
           style={{ border: 0, width: "100%", height: "100%", display: "block" }}
         />
       )}
