@@ -1,7 +1,6 @@
 {
   "git": { "deploymentEnabled": false },
   "redirects": [
-    { "source": "/", "has": [{ "type": "host", "value": "(www\\.)?jhevisweet\\.site" }], "destination": "/pedir", "permanent": false },
-    { "source": "/", "has": [{ "type": "host", "value": "batida-de-acai-.*-projeto-jeimes\\.vercel\\.app" }], "destination": "/pedir", "permanent": false }
+    { "source": "/", "has": [{ "type": "host", "value": "(www\\.)?jhevisweet\\.site" }], "destination": "/pedir", "permanent": false }
   ]
 }
