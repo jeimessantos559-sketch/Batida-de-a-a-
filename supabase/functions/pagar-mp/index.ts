@@ -5,7 +5,13 @@
 // O Access Token fica só no segredo MP_ACCESS_TOKEN do Supabase (nunca no site).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SITE = "https://batida-de-acai.vercel.app";
+// Depois de pagar, o cliente volta para o mesmo endereço em que fez o pedido
+// (o carrinho e "Meus pedidos" ficam guardados no navegador, por endereço).
+const SITES = ["https://jhevisweet.site", "https://www.jhevisweet.site", "https://batida-de-acai.vercel.app"];
+const siteOf = (req: Request) => {
+  const o = req.headers.get("origin") ?? "";
+  return SITES.includes(o) ? o : "https://batida-de-acai.vercel.app";
+};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -73,6 +79,7 @@ Deno.serve(async (req) => {
   const valor = Math.round(Number(q?.valor) * 100) / 100;
   if (!q?.ref || !(valor > 0)) return json({ error: "Não foi possível montar o pedido." }, 400);
   const now = Date.now();
+  const SITE = siteOf(req);
   const pref = {
     items: [{
       id: "batida",

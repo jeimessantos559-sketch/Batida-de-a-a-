@@ -672,7 +672,7 @@ r.push(ds,prLR('QTD ITEM','TOTAL',w));
 L.forEach(function(x){var q=num(x.qty),u=unitP(flOf(x),x.method),v=q*u;tot+=v;gq+=q;var ls=prWrap(q+'x  '+flName(flOf(x)).trim(),w-11);ls.forEach(function(l,i){r.push(i===ls.length-1?prLR(l,prBRL(v),w):l)});r.push('    ('+prBRL(u)+' cada)')});
 r.push(ds,'Garrafas: '+gq,prLR('TOTAL',prBRL(tot),w),'Pagamento: '+asc(METHOD[o.method]||'Pix')+(L.every(function(x){return x.paid})?' - PAGO':' - A RECEBER'));
 if(o.note)r=r.concat(prWrap('Obs: '+o.note,w));
-r.push(eq,prC('Obrigado pela preferencia!',w),prC('Peca pelo link:',w),prC('batida-de-acai.vercel.app/pedir',w),eq,'','','');
+r.push(eq,prC('Obrigado pela preferencia!',w),prC('Peca pelo link:',w),prC('jhevisweet.site',w),eq,'','','');
 return r.map(asc).join('\n')}
 function printRaw(text){window.__lastPrint=text;var u='intent:'+encodeURIComponent(text)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';try{(window.top||window).location.href=u}catch(e){location.href=u}}
 function renderPrw(){var g=$('#prwseg');if(!g)return;[].forEach.call(g.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(Number(b.getAttribute('data-w'))===prW()));b.onclick=function(){try{localStorage.setItem('batida-prw',b.getAttribute('data-w'))}catch(e){}renderPrw()}})}

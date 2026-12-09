@@ -222,7 +222,7 @@ function showV(v){$('#vMenu').hidden=v!=='menu';$('#vPed').hidden=v!=='ped';if(v
 [].forEach.call(document.querySelectorAll('.bnav button'),function(b){b.onclick=function(){showV(b.getAttribute('data-v'))}});
 $('#sbtn').onclick=function(){var b=$('#sbox');showV('menu');b.hidden=!b.hidden;if(!b.hidden){$('#sq').focus()}else{busca='';$('#sq').value='';renderMenu()}};
 $('#sq').oninput=function(){busca=this.value;renderMenu()};
-$('#shbtn').onclick=function(){var u='https://batida-de-acai.vercel.app/pedir',d={title:'Jhevi Sweet',text:'Peça sua batida de açaí da Jhevi Sweet 💗',url:u};
+$('#shbtn').onclick=function(){var u='https://jhevisweet.site',d={title:'Jhevi Sweet',text:'Peça sua batida de açaí da Jhevi Sweet 💗',url:u};
 var cp=function(){if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('Link copiado!')},function(){toast(u)});else toast(u)};
 if(navigator.share)navigator.share(d).catch(function(e){if(!e||e.name!=='AbortError')cp()});else cp()};
 function openSheet(v){view=v||'bag';$('#sheet').hidden=false;document.body.style.overflow='hidden';renderSheet();$('#sheet').scrollTop=0}

@@ -1,3 +1,6 @@
 {
-  "git": { "deploymentEnabled": false }
+  "git": { "deploymentEnabled": false },
+  "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "(www\\.)?jhevisweet\\.site" }], "destination": "/pedir", "permanent": false }
+  ]
 }
