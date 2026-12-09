@@ -5,15 +5,60 @@ import { supabase } from "@/integrations/supabase/client";
 // Página pública de pedidos: o cliente escolhe os sabores e o pedido cai na aba Pedidos do app.
 // Só usa duas funções seguras do banco: public_menu (sabores e preços) e place_order (cria o pedido);
 // os pagamentos pelo Mercado Pago passam pelas funções pagar-cartao e pagar-mp do Supabase.
+// Para aparecer no Google (palavras-chave e região de entrega).
+const SITE = "https://jhevisweet.site";
+const TITLE = "Batida de Açaí na Garrafa em Guarulhos e Itaquá | Jhevi Sweet";
+const DESC =
+  "Batida de açaí na garrafa: morango, maracujá, paçoca, Ninho, Nutella, Ovomaltine e mais. " +
+  "Entrega em Bonsucesso, Piratininga, Guarulhos e Itaquá. Peça já!";
+const KEYWORDS = [
+  "batida de açaí", "batida de açaí na garrafa", "açaí na garrafa", "açaí delivery",
+  "açaí em Guarulhos", "açaí em Itaquaquecetuba", "açaí Itaquá", "açaí Bonsucesso", "açaí Piratininga",
+  "batida de açaí Guarulhos", "batida de açaí Itaquá", "açaí com Nutella", "açaí com Ninho",
+  "açaí com Ovomaltine", "açaí de morango", "açaí de maracujá", "Jhevi Sweet",
+].join(", ");
+const LD = {
+  "@context": "https://schema.org",
+  "@type": "FoodEstablishment",
+  name: "Jhevi Sweet",
+  description: DESC,
+  url: `${SITE}/pedir`,
+  hasMenu: `${SITE}/pedir`,
+  logo: `${SITE}/brand/logo-512.png`,
+  image: `${SITE}/brand/capa.jpg`,
+  servesCuisine: ["Açaí", "Batida de açaí"],
+  priceRange: "R$",
+  currenciesAccepted: "BRL",
+  paymentAccepted: "Pix, Cartão, Mercado Pago",
+  areaServed: [
+    { "@type": "Place", name: "Bonsucesso, Guarulhos - SP" },
+    { "@type": "Place", name: "Piratininga" },
+    { "@type": "City", name: "Guarulhos - SP" },
+    { "@type": "City", name: "Itaquaquecetuba - SP" },
+  ],
+};
+
 export const Route = createFileRoute("/pedir")({
   head: () => ({
     meta: [
-      { title: "Faça seu pedido · Jhevi Sweet" },
-      { name: "description", content: "Jhevi Sweet: escolha seus sabores de batida de açaí e faça seu pedido" },
-      { property: "og:title", content: "Faça seu pedido · Jhevi Sweet" },
-      { property: "og:image", content: "/brand/logo-512.png" },
+      { title: TITLE },
+      { name: "description", content: DESC },
+      { name: "keywords", content: KEYWORDS },
+      { name: "robots", content: "index, follow" },
+      { name: "geo.region", content: "BR-SP" },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESC },
+      { property: "og:url", content: `${SITE}/pedir` },
+      { property: "og:site_name", content: "Jhevi Sweet" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:image", content: `${SITE}/brand/capa.jpg` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "520" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#14040f" },
     ],
+    links: [{ rel: "canonical", href: `${SITE}/pedir` }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(LD) }],
   }),
   component: Pedir,
 });

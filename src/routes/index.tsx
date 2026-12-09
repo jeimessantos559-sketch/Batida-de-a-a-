@@ -9,6 +9,7 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Jhevi Sweet" },
       { name: "description", content: "Clientes, pedidos, produção, gastos e preços da Jhevi Sweet" },
+      { name: "robots", content: "noindex, nofollow" },
       { name: "theme-color", content: "#14040f" },
     ],
   }),
