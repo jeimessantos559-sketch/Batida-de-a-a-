@@ -861,8 +861,11 @@ function undoDeliver(list){list.forEach(function(o){var s=saleOf(o);if(s)delSale
 function setONote(t){oNote={t:t,u:Date.now()+6000};renderOrders();setTimeout(function(){if(oNote&&Date.now()>=oNote.u){oNote=null;renderOrders()}},6100)}
 function deliverAll(list,btn){if(obusy)return;obusy=true;if(btn)btn.disabled=true;var o0=list[0];
 // entregue direto sem passar por "Pronto": as garrafas do pedido não estavam entre as livres da mochila
-var mv=false;list.forEach(function(o){if(o.status==='todo'){allocReady(o);mv=true}});if(mv){saveNow();renderStock()}
-clientFor(o0.name,o0.phone).then(function(c){var ch=Promise.resolve();list.forEach(function(o){ch=ch.then(function(){if(c)addSale(c,o.qty,o.method,o.due,o.paid?(o.paidAt||Date.now()):0,flOf(o),o.id);return updOrder(o,{status:'done',deliveredAt:Date.now()})})});return ch}).then(function(){obusy=false},function(){obusy=false})}
+var mv=false,fzu={},fzm=[];list.forEach(function(o){if(o.status==='todo'){allocReady(o);mv=true;return}
+// marcado "Pronto" quando o freezer ainda não tinha o sabor (a produção foi lançada depois): o que faltou sai do freezer agora
+if(o.status==='ready'&&o.fzm){var f=flOf(o),q=Math.max(1,Math.round(num(o.qty))||1),t=Math.min(Math.max(0,q-fzOf(o)),frz(f));if(t>0){casaAdd(f,-t);mv=true;fzu[o.id]=fzOf(o)+t;fzm.push(t+' '+flName(f).trim())}}});
+if(mv){saveNow();renderStock()}
+clientFor(o0.name,o0.phone).then(function(c){var ch=Promise.resolve();list.forEach(function(o){ch=ch.then(function(){if(c)addSale(c,o.qty,o.method,o.due,o.paid?(o.paidAt||Date.now()):0,flOf(o),o.id);return updOrder(o,Object.assign({status:'done',deliveredAt:Date.now()},fzu[o.id]!=null?{fzq:fzu[o.id]}:{}))})});return ch}).then(function(){obusy=false;if(fzm.length)setONote('🧊 Saiu do freezer: '+fzm.join(', ')+'.')},function(){obusy=false})}
 function gItems(list){return list.map(function(o){return o.qty+' '+flName(flOf(o)).toLowerCase()}).join(' e ')}
 function gMsg(list){var o=list[0],nm=(o.name||'').trim().split(' ')[0],tq=list.reduce(function(t,x){return t+num(x.qty)},0);
 if(list.every(function(x){return x.status==='done'})){var ck=(o.name||'').trim().toLowerCase(),cc=clients.filter(function(c){return (c.name||'').trim().toLowerCase()===ck})[0];if(cc)return waMsg(cc);var fi=list.filter(function(x){return !x.paid&&x.method==='fiado'&&x.due})[0];return thanksMsg(nm,list.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:num(x.qty)*unitP(flOf(x),x.method)}}),{paid:list.every(function(x){return x.paid}),method:fi?'fiado':list.every(function(x){return x.paid||x.method==='cartao'})?'cartao':'pix',due:fi?fi.due:0})}
@@ -885,7 +888,7 @@ var q=Math.max(1,Math.round(num(o.qty))||1),fid=flOf(o);setProd(prodToday(fid)+q
 // Tira do freezer o que tiver lá desse sabor; devolve {t: quanto saiu do freezer, q: quanto entrou na mochila}.
 function allocReady(x){var f=flOf(x),q=Math.max(1,Math.round(num(x.qty))||1),t=Math.min(q,frz(f));if(t)casaAdd(f,-t);bagAdd(f,q);return {t:t,q:q}}
 function markReady(list){var now=Date.now(),n=0,c=0;list.forEach(function(x){if(x.status!=='todo')return;var a=allocReady(x);n+=a.q;c+=a.t;updOrder(x,{status:'ready',readyAt:now,fzq:a.t||null,fzm:1,bq:a.q})});
-if(n){saveNow();renderStock();setONote('🎒 '+plural(n,'garrafa do pedido entrou','garrafas do pedido entraram')+' na mochila como separada'+(n===1?'':'s')+'. As livres não mudam.'+(c?' ('+plural(c,'saiu','saíram')+' do freezer.)':''))}}
+if(n){saveNow();renderStock();setONote('🎒 '+plural(n,'garrafa do pedido entrou','garrafas do pedido entraram')+' na mochila como separada'+(n===1?'':'s')+'. As livres não mudam.'+(c?' ('+plural(c,'saiu','saíram')+' do freezer.)':'')+(n>c?' '+(n-c===1?'1 ainda não estava no freezer: se você lançar a produção, ela sai de lá na entrega.':(n-c)+' ainda não estavam no freezer: se você lançar a produção, elas saem de lá na entrega.'):''))}}
 function unreadyOne(x){if(x.status!=='ready')return 0;if(rdOld(x))return freeReady(x);var t=fzOf(x),f=flOf(x),bq=x.bq!=null?Math.max(0,Math.round(num(x.bq))||0):(x.fzm?t:0),ch=false;
 if(bq){bagAdd(f,-Math.min(bq,prodToday(f)));ch=true}if(t){casaAdd(f,t);ch=true}if(ch){saveNow();renderStock()}return 0}
 function toastO(q){var t=$('#otv');if(t){t.textContent='✔ '+q+(q===1?' garrafa separada voltou':' garrafas separadas voltaram')+' para o estoque de hoje.';setTimeout(oTotal,3500)}}
