@@ -942,8 +942,13 @@ if(back)toastO(back);oEdit=null;renderOrders()};
 var cc=el('button','btn ghost small','Cancelar');cc.onclick=function(){oEdit=null;renderOrders()};
 a.appendChild(sv);a.appendChild(cc);w.appendChild(a);return w}
 var oMore={};
+// Estoque x pedidos: o freezer vai cobrindo os pedidos "A fazer" na ordem da entrega (os mais antigos primeiro).
+// by[id] = {have, miss}: quantas garrafas do pedido já tem no freezer e quantas faltam.
+function stockPlan(){var left={},by={},miss={};
+orders.filter(function(o){return o.status==='todo'}).sort(function(a,b){return sod(a.delivery||0)-sod(b.delivery||0)||(a.createdAt||0)-(b.createdAt||0)}).forEach(function(o){var f=flOf(o),q=Math.max(1,Math.round(num(o.qty))||1);if(!(f in left))left[f]=frz(f);var h=Math.min(q,left[f]);left[f]-=h;by[o.id]={have:h,miss:q-h};if(q>h)miss[f]=(miss[f]||0)+(q-h)});
+return {by:by,miss:miss}}
 function renderOrders(){
-renderStock();var box=$('#olist');if(!box)return;box.textContent='';var today=sod(Date.now());
+renderStock();var box=$('#olist');if(!box)return;box.textContent='';var today=sod(Date.now()),SP=stockPlan();
 if(oNote&&Date.now()<oNote.u){var nn=el('div','calcnote',oNote.t);nn.setAttribute('role','status');nn.style.cssText='margin:0 0 10px;font-weight:700';box.appendChild(nn)}
 var todo=orders.filter(function(o){return o.status!=='done'}),done=orders.filter(function(o){return o.status==='done'});
 var gq=todo.reduce(function(t,o){return t+num(o.qty)},0);
@@ -952,12 +957,13 @@ $('#och').textContent='Pedidos'+(gq?' · '+gq+(gq===1?' garrafa a fazer':' garra
 document.querySelectorAll('#ochips button').forEach(function(b){var v=b.getAttribute('data-f');b.setAttribute('aria-pressed',v===ofl);b.textContent=v==='todo'?'A fazer ('+todo.length+')':v==='done'?'Entregues ('+done.length+')':'Todos ('+orders.length+')'});
 var items=(ofl==='todo'?todo:ofl==='done'?done:orders).slice().sort(function(a,b){return ofl==='done'?(b.deliveredAt||0)-(a.deliveredAt||0):(a.delivery||0)-(b.delivery||0)});
 (function(){var pb=$('#oprod');if(!pb)return;pb.textContent='';var pm={},rd=0;
-todo.forEach(function(o){if(o.status==='ready'){rd+=num(o.qty);return}var d=sod(o.delivery||0);if(d<today)d=today-1;var e=pm[d]||(pm[d]={q:0,f:{}});var n=flName(flOf(o));e.q+=num(o.qty);e.f[n]=(e.f[n]||0)+num(o.qty)});
+todo.forEach(function(o){if(o.status==='ready'){rd+=num(o.qty);return}var d=sod(o.delivery||0);if(d<today)d=today-1;var e=pm[d]||(pm[d]={q:0,f:{},mf:{},m:0});var n=flName(flOf(o)),ms=(SP.by[o.id]||{}).miss||0;e.q+=num(o.qty);e.f[n]=(e.f[n]||0)+num(o.qty);e.mf[n]=(e.mf[n]||0)+ms;e.m+=ms});
 var ks=Object.keys(pm).map(Number).sort(function(a,b){return a-b});pb.hidden=!ks.length&&!rd;if(pb.hidden)return;
 pb.appendChild(el('b','','Para produzir'));
 ks.forEach(function(d){var e=pm[d],lab=d<today?'Atrasados':d===today?'Hoje ('+fd(d)+')':d===today+864e5?'Amanhã ('+fd(d)+')':fd(d)+' ('+new Date(d).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+')';
 var r=el('div','');r.style.cssText='padding:8px 0;border-top:1px solid var(--line)';var a=el('div','');a.style.cssText='display:flex;justify-content:space-between;gap:8px';a.appendChild(el('span','',lab));a.appendChild(el('b','',e.q+(e.q===1?' garrafa':' garrafas')));r.appendChild(a);
-var fl2=el('div','sub');fl2.style.margin='2px 0 0';r.appendChild(fl2);fl2.textContent=(Object.keys(e.f).sort(function(x,y){return e.f[y]-e.f[x]}).map(function(k){return e.f[k]+' '+k}).join(' · '));pb.appendChild(r)});
+var fl2=el('div','sub');fl2.style.margin='2px 0 0';r.appendChild(fl2);Object.keys(e.f).sort(function(x,y){return e.f[y]-e.f[x]}).forEach(function(k,i){if(i)fl2.appendChild(document.createTextNode(' · '));fl2.appendChild(document.createTextNode(e.f[k]+' '+k));if(e.mf[k]){var mm=el('span','',' (falta'+(e.mf[k]>1?'m ':' ')+e.mf[k]+')');mm.style.cssText='color:var(--bad);font-weight:700';fl2.appendChild(mm)}});
+var sk=el('div','sub',e.m?'⚠ Falta no estoque: '+e.m+(e.m===1?' garrafa':' garrafas')+' para produzir':'✓ Tudo tem no estoque do freezer');sk.style.cssText='margin:4px 0 0;font-weight:700;color:'+(e.m?'var(--bad)':'var(--good)');r.appendChild(sk);pb.appendChild(r)});
 if(rd)pb.appendChild(el('div','sub',rd+(rd===1?' garrafa já pronta':' garrafas já prontas')+', só falta entregar.'))})();
 (function(){var hp=$('#hprod'),hc=$('#hprodc'),pb=$('#oprod');if(!hp||!hc||!pb)return;hp.textContent='';hc.hidden=pb.hidden;if(pb.hidden)return;var cl=pb.cloneNode(true);cl.id='';cl.hidden=false;cl.className='';var t=cl.querySelector('b');if(t&&t.textContent==='Para produzir')t.remove();hp.appendChild(cl)})();
 var showD=ofl!=='done';
@@ -1005,7 +1011,9 @@ var allDone=L.every(function(x){return x.status==='done'}),allReady=L.every(func
 var st=allDone?['b-ok','Entregue '+fd(o.deliveredAt||Date.now())]:allReady?['b-wait','Pronto · '+when]:someReady?['b-wait','Parte pronta · '+when]:[dl<=today?'b-late':'b-due',when];
 h.appendChild(el('span','badge '+st[0],st[1]));r.appendChild(h);
 // sabores e detalhes na largura toda (antes ficavam espremidos ao lado do selo)
-r.appendChild(chips);r.appendChild(omt);
+r.appendChild(chips);(function(){var tl=L.filter(function(x){return x.status==='todo'});if(!tl.length)return;var ms=tl.filter(function(x){return (SP.by[x.id]||{}).miss}),sl=el('div','meta');
+sl.textContent=ms.length?'⚠ Falta no estoque: '+ms.map(function(x){var b=SP.by[x.id];return b.miss+'× '+flName(flOf(x)).trim()+(b.have?' (tem '+b.have+' de '+(b.have+b.miss)+')':'')}).join(', '):'✓ Tem no estoque';
+sl.style.cssText='margin:6px 0 0;font-weight:700;color:'+(ms.length?'var(--bad)':'var(--good)');r.appendChild(sl)})();r.appendChild(omt);
 var a=el('div','acts oacts');a.style.marginTop='8px';
 var open=L.filter(function(x){return x.status!=='done'});
 // só o próximo passo e o WhatsApp à mostra; o resto fica em "⋯ Mais"
