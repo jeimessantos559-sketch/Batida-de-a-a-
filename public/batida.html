@@ -49,6 +49,8 @@ a.btn{text-decoration:none;display:inline-block}
 .b-late{background:#b3261e;color:#fff}.b-due{background:#ffc72c;color:#1b0b33}.b-wait{background:#f3d3e6;color:#6b0a45}.b-ok{background:#0f7b3c;color:#fff}
 .pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin-top:6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px}
 .pl .btn{flex:none}
+.cqp{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;max-width:536px;margin:0 auto;background:var(--card);border:2px solid var(--brand);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cqh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ed{margin-top:10px;padding:12px;border-radius:12px;border:2px solid var(--brand);background:var(--bg)}
 .ed h3{margin:0 0 4px;font-size:15px}
 .er{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -189,7 +191,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </div>
 
 <section id="p1">
-<div class="card" id="cob" hidden><h2 id="cobh">Cobranças de hoje</h2><div id="cobl"></div></div>
+<div class="card" id="cob" hidden><h2 id="cobh">Cobranças de hoje</h2><button class="btn small" id="cobq" type="button" hidden style="width:100%;margin:2px 0 6px">📲 Cobrar todos</button><div id="cobl"></div></div>
+<div id="cqp" class="cqp" hidden role="dialog" aria-label="Cobrar todos"><div class="cqh"><b id="cqt">Cobrança</b><button id="cqx" class="btn ghost small" type="button">Parar</button></div><div id="cqn" class="meta"></div><div class="acts" style="margin-top:10px"><a id="cqgo" class="btn small" target="_blank" rel="noopener">Abrir WhatsApp</a><button id="cqskip" class="btn ghost small" type="button">Pular</button></div></div>
 <div class="card" id="cobn" hidden><h2>Próximas cobranças</h2><div id="cobnl"></div></div>
 <div class="card" id="notif" hidden><b>🔔 Lembretes de cobrança</b><p class="sub" id="notift" style="margin:6px 0 10px">Receba um aviso no celular quando tiver cobrança no dia (ao abrir o app).</p><button class="btn small" id="notifb" type="button">Ativar avisos</button></div>
 <div class="card">
@@ -640,6 +643,23 @@ var body='Hoje tem '+n+(n===1?' cobrança':' cobranças')+' para fazer ('+brl(v)
 var opt={body:body,icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',tag:'cobrancas'};
 try{if(navigator.serviceWorker){navigator.serviceWorker.ready.then(function(r){r.showNotification('Jhevi Sweet',opt)}).catch(function(){try{new Notification('Batida de Açaí',opt)}catch(e){}})}else{new Notification('Batida de Açaí',opt)}}catch(e){}}
 $('#notifb').onclick=function(){try{Notification.requestPermission().then(function(p){if(p==='granted'){$('#notif').hidden=true;renderCob()}else{$('#notift').textContent='Os avisos foram bloqueados. Para ativar, libere as notificações do site nas configurações do navegador.'}})}catch(e){$('#notift').textContent='Este celular não permite avisos por aqui.'}};
+// "Cobrar todos": abre o WhatsApp de um cliente por vez; quando você volta para o app, já mostra o próximo.
+var CQ=null;
+function cqStart(){var L=(window.__cobQ||[]).slice();if(!L.length)return;CQ={list:L,i:0,opened:false};cqShow()}
+function cqShow(){var p=$('#cqp');if(!p)return;if(!CQ){p.hidden=true;return}
+var g=$('#cqgo'),sk=$('#cqskip');
+if(CQ.i>=CQ.list.length){$('#cqt').textContent='Pronto! ✓';$('#cqn').textContent='Você passou por '+plural(CQ.list.length,'cobrança','cobranças')+'. Quem pagar, é só tocar em "Recebi".';g.hidden=true;sk.hidden=true;$('#cqx').textContent='Fechar';p.hidden=false;return}
+var it=CQ.list[CQ.i];$('#cqt').textContent='Cobrança '+(CQ.i+1)+' de '+CQ.list.length;
+$('#cqn').textContent=it.name+' · '+brl(it.v)+' · '+(it.second?'2ª mensagem':'1ª mensagem')+(it.num?'':' · sem WhatsApp cadastrado');
+g.hidden=!it.num;g.href=it.num?waUrl(it.num,it.msg):'#';sk.hidden=false;sk.textContent=it.num?'Pular':'Próximo';$('#cqx').textContent='Parar';p.hidden=false}
+$('#cobq').onclick=cqStart;
+$('#cqgo').onclick=function(){if(!CQ)return;var it=CQ.list[CQ.i];if(it&&it.mark)it.mark();CQ.opened=true;$('#cqskip').textContent='Próximo'};
+$('#cqskip').onclick=function(){if(!CQ)return;CQ.i++;CQ.opened=false;cqShow()};
+$('#cqx').onclick=function(){CQ=null;cqShow()};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&CQ&&CQ.opened){CQ.opened=false;CQ.i++;cqShow()}});
+try{document.body.appendChild($('#cqp'))}catch(e){}
+// aberto pelo aviso do celular (?cobrar=1): vai para o Início e já começa a fila
+var CQAUTO=false;try{CQAUTO=/[?&]cobrar=1/.test(window.parent.location.search)}catch(e){}
 var cobAll=false;
 function renderCob(){
 var box=$('#cobl');box.textContent='';var today=sod(Date.now()),by={},rows=[],totV=0;
@@ -648,17 +668,19 @@ var ordDue=orders.filter(function(o){return o.status!=='done'&&o.method==='fiado
 // pedidos do mesmo cliente viram uma cobrança só
 var og={},ok=[];ordDue.forEach(function(o){var k=(o.phone||'').replace(/\D/g,'').slice(-9)||(o.name||'').trim().toLowerCase();if(!og[k]){og[k]=[];ok.push(k)}og[k].push(o)});
 ok.forEach(function(k){var L=og[k].sort(function(a,b){return a.due-b.due}),o=L[0],v=L.reduce(function(t,x){return t+num(x.qty)*unitP(flOf(x),'pix')},0);totV+=v;
-rows.push({due:sod(o.due),make:function(){var r=el('div','cl');r.appendChild(el('b','',o.name||'Cliente'));
+var oq=L.map(function(x){return {due:x.due,total:num(x.qty)*unitP(flOf(x),'pix'),qty:x.qty,fl:flOf(x),createdAt:x.createdAt,cobN:x.cobN,cobAt:x.cobAt}});
+rows.push({due:sod(o.due),q:{name:o.name||'Cliente',num:waNum(o),v:v,second:!!cobInfo(L).n,msg:cobMsg(o,oq),mark:function(){cobMark(L,true)}},make:function(){var r=el('div','cl');r.appendChild(el('b','',o.name||'Cliente'));
 r.appendChild(el('div','meta',brl(v)+' · '+(L.length>1?L.length+' pedidos ainda não entregues':'pedido ainda não entregue')+' · '+(sod(o.due)<today?'atrasado desde '+fd(o.due):'vence hoje')+cobLabel(L)));
 var a=el('div','acts'),w0=waLink(el('a','btn small',cobInfo(L).n?'Cobrar de novo':'Cobrar no WhatsApp'),waNum(o),cobMsg(o,L.map(function(x){return {due:x.due,total:num(x.qty)*unitP(flOf(x),'pix'),qty:x.qty,fl:flOf(x),createdAt:x.createdAt,cobN:x.cobN,cobAt:x.cobAt}})));w0.addEventListener('click',function(){cobMark(L,true)});a.appendChild(w0);
 var b=el('button','btn ghost small','Recebi');b.onclick=function(){L.forEach(function(x){updOrder(x,{paid:true,paidAt:Date.now(),method:'pix',due:null})})};a.appendChild(b);r.appendChild(a);return r}})});
 Object.keys(by).forEach(function(id){var c=clients.filter(function(x){return x.id===id})[0];if(!c)return;
 var l=by[id].sort(function(a,b){return a.due-b.due}),tot=l.reduce(function(t,s){return t+val(s)},0),late=sod(l[0].due)<today;totV+=tot;
-rows.push({due:sod(l[0].due),make:function(){var r=el('div','cl');r.appendChild(el('b','',c.name||'Cliente'));
+rows.push({due:sod(l[0].due),q:{name:c.name||'Cliente',num:waNum(c),v:tot,second:!!cobInfo(l).n,msg:cobMsg(c,l),mark:function(){cobMark(l,false)}},make:function(){var r=el('div','cl');r.appendChild(el('b','',c.name||'Cliente'));
 r.appendChild(el('div','meta',brl(tot)+' · '+(late?'Atrasado desde '+fd(l[0].due):'Vence hoje')+cobLabel(l)));
 var a=el('div','acts'),w1=waLink(el('a','btn small',cobInfo(l).n?'Cobrar de novo':'Cobrar no WhatsApp'),waNum(c),cobMsg(c,l));w1.addEventListener('click',function(){cobMark(l,false)});a.appendChild(w1);
 var b=el('button','btn ghost small','Recebi');b.onclick=function(){l.forEach(function(s){markPaid(s)})};a.appendChild(b);r.appendChild(a);return r}})});
-$('#cob').hidden=!rows.length;rows.sort(function(a,b){return a.due-b.due});
+$('#cob').hidden=!rows.length;rows.sort(function(a,b){return a.due-b.due});window.__cobQ=rows.map(function(x){return x.q});var cqb=$('#cobq');if(cqb){cqb.hidden=!rows.length;cqb.textContent='📲 Cobrar todos ('+rows.length+')'}
+if(CQAUTO&&rows.length&&sales.length){CQAUTO=false;setTimeout(function(){try{var hb=document.querySelector('.bnav button[data-v=home]');if(hb)hb.click()}catch(e){}cqStart();try{window.parent.history.replaceState(null,'',window.parent.location.pathname)}catch(e){}},300)}
 rows.slice(0,cobAll?rows.length:3).forEach(function(x){box.appendChild(x.make())});
 if(rows.length>3){var mb=el('button','btn ghost small',cobAll?'Mostrar só 3':'Ver todas ('+rows.length+')');mb.type='button';mb.style.cssText='width:100%;margin-top:10px';mb.onclick=function(){cobAll=!cobAll;renderCob()};box.appendChild(mb)}
 renderNext(today);notifyDue(rows.length,totV);
