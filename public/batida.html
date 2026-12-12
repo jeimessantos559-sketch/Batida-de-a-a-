@@ -610,7 +610,16 @@ var ly=loyalty(c);return thanksMsg(nm,pl.map(function(x){return {n:flName(flOf(x
 var last=all.reduce(function(m,x){return Math.max(m,sod(x.createdAt||0))},0),L=all.filter(function(x){return sod(x.createdAt||0)===last});
 if(!L.length)return 'Olá'+(nm?', '+nm:'')+'! Tudo bem?\n\nObrigado pela preferência!\nJeimes - Jhevi Sweet';
 var ly2=loyalty(c);return thanksMsg(nm,L.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt,free:num(x.free)}}),{paid:true,loy:loyLine(ly2.st,ly2.av)})}
+// Cobrança: guarda em cada venda/pedido quantas vezes já foi cobrado (cobN) e quando (cobAt).
+function cobInfo(list){var n=0,at=0;list.forEach(function(x){var k=num(x.cobN);if(k>n)n=k;if(k&&num(x.cobAt)>at)at=num(x.cobAt)});return {n:n,at:at}}
+function cobLabel(list){var ci=cobInfo(list);return !ci.n?'':ci.n===1?' · 1ª cobrança enviada em '+fd(ci.at):' · já cobrado '+ci.n+' vezes (última '+fd(ci.at)+')'}
+function cobMark(list,isOrder){var now=Date.now();list.forEach(function(x){var u={cobN:(num(x.cobN)||0)+1,cobAt:now};if(isOrder){updOrder(x,u);return}
+if(col){col.doc(x.id).update(u).catch(function(){})}else{Object.assign(x,u);lsSave();renderClients()}})}
+function cob2Msg(c,list){var nm=first(c),tot=list.reduce(function(t,s){return t+val(s)},0),ds=list.filter(function(s){return s.due}).map(function(s){return sod(s.due)}),dmin=ds.length?Math.min.apply(null,ds):0;
+return 'Olá'+(nm?', '+nm:'')+'! Aqui é o Jeimes, da Jhevi Sweet.\n\nO pagamento da sua batida de açaí'+(dmin?', combinado para '+fd(dmin)+',':'')+' ainda está em aberto: '+brl(tot)+'.\n\nConsegue acertar hoje? O Pix vai logo abaixo. Se já tiver pago, me manda o comprovante, por favor, que eu atualizo aqui.\n\nObrigado! 🙏'
++'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(tot)}
 function cobMsg(c,list){
+if(cobInfo(list).n)return cob2Msg(c,list);
 var nm=first(c),tot=list.reduce(function(t,s){return t+val(s)},0),today=sod(Date.now());
 var dmin=Math.min.apply(null,list.map(function(s){return sod(s.due||today)}));
 if(today-dmin>=3*864e5)return 'Olá'+(nm?', '+nm:'')+'! Tudo bem? Passando de novo sobre o pagamento da batida de açaí, combinado para '+fd(dmin)+', que ainda está em aberto: '+brl(tot)+'.'+itemLines(list.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt}}))+'\n\nConsegue acertar hoje? Se já pagou, me manda o comprovante por favor que eu dou baixa. Obrigado!'+'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(tot);
@@ -640,14 +649,14 @@ var ordDue=orders.filter(function(o){return o.status!=='done'&&o.method==='fiado
 var og={},ok=[];ordDue.forEach(function(o){var k=(o.phone||'').replace(/\D/g,'').slice(-9)||(o.name||'').trim().toLowerCase();if(!og[k]){og[k]=[];ok.push(k)}og[k].push(o)});
 ok.forEach(function(k){var L=og[k].sort(function(a,b){return a.due-b.due}),o=L[0],v=L.reduce(function(t,x){return t+num(x.qty)*unitP(flOf(x),'pix')},0);totV+=v;
 rows.push({due:sod(o.due),make:function(){var r=el('div','cl');r.appendChild(el('b','',o.name||'Cliente'));
-r.appendChild(el('div','meta',brl(v)+' · '+(L.length>1?L.length+' pedidos ainda não entregues':'pedido ainda não entregue')+' · '+(sod(o.due)<today?'atrasado desde '+fd(o.due):'vence hoje')));
-var a=el('div','acts');a.appendChild(waLink(el('a','btn small','Cobrar no WhatsApp'),waNum(o),cobMsg(o,L.map(function(x){return {due:x.due,total:num(x.qty)*unitP(flOf(x),'pix'),qty:x.qty,fl:flOf(x),createdAt:x.createdAt}}))));
+r.appendChild(el('div','meta',brl(v)+' · '+(L.length>1?L.length+' pedidos ainda não entregues':'pedido ainda não entregue')+' · '+(sod(o.due)<today?'atrasado desde '+fd(o.due):'vence hoje')+cobLabel(L)));
+var a=el('div','acts'),w0=waLink(el('a','btn small',cobInfo(L).n?'Cobrar de novo':'Cobrar no WhatsApp'),waNum(o),cobMsg(o,L.map(function(x){return {due:x.due,total:num(x.qty)*unitP(flOf(x),'pix'),qty:x.qty,fl:flOf(x),createdAt:x.createdAt,cobN:x.cobN,cobAt:x.cobAt}})));w0.addEventListener('click',function(){cobMark(L,true)});a.appendChild(w0);
 var b=el('button','btn ghost small','Recebi');b.onclick=function(){L.forEach(function(x){updOrder(x,{paid:true,paidAt:Date.now(),method:'pix',due:null})})};a.appendChild(b);r.appendChild(a);return r}})});
 Object.keys(by).forEach(function(id){var c=clients.filter(function(x){return x.id===id})[0];if(!c)return;
 var l=by[id].sort(function(a,b){return a.due-b.due}),tot=l.reduce(function(t,s){return t+val(s)},0),late=sod(l[0].due)<today;totV+=tot;
 rows.push({due:sod(l[0].due),make:function(){var r=el('div','cl');r.appendChild(el('b','',c.name||'Cliente'));
-r.appendChild(el('div','meta',brl(tot)+' · '+(late?'Atrasado desde '+fd(l[0].due):'Vence hoje')));
-var a=el('div','acts');a.appendChild(waLink(el('a','btn small','Cobrar no WhatsApp'),waNum(c),cobMsg(c,l)));
+r.appendChild(el('div','meta',brl(tot)+' · '+(late?'Atrasado desde '+fd(l[0].due):'Vence hoje')+cobLabel(l)));
+var a=el('div','acts'),w1=waLink(el('a','btn small',cobInfo(l).n?'Cobrar de novo':'Cobrar no WhatsApp'),waNum(c),cobMsg(c,l));w1.addEventListener('click',function(){cobMark(l,false)});a.appendChild(w1);
 var b=el('button','btn ghost small','Recebi');b.onclick=function(){l.forEach(function(s){markPaid(s)})};a.appendChild(b);r.appendChild(a);return r}})});
 $('#cob').hidden=!rows.length;rows.sort(function(a,b){return a.due-b.due});
 rows.slice(0,cobAll?rows.length:3).forEach(function(x){box.appendChild(x.make())});
@@ -1328,7 +1337,7 @@ h.appendChild(el('span','badge '+(rankM==='late'?'b-late':rankM==='loy'&&e.ly.av
 var dd=Math.round((today-sod(e.last))/DAY);r.appendChild(el('div','meta',brl(e.v)+' no total · '+plural(e.n,'compra','compras')+' · última '+(dd===0?'hoje':dd===1?'ontem':'há '+dd+' dias ('+fd(e.last)+')')+(e.owe&&rankM!=='late'?' · deve '+brl(e.owe):'')+(rankM!=='loy'?(e.ly.av?' · 🎁 '+e.ly.av+' grátis':' · fidelidade '+e.ly.pr+'/'+LOY):'')));
 var dg=waNum(e.c);if(dg&&rankM!=='top'&&rankM!=='loy'){var a=el('div','acts');var w=el('a','btn small','WhatsApp');var nm=(e.c.name||'').trim().split(' ')[0];
 var msg=rankM==='gone'?'Oi'+(nm?', '+nm:'')+'! Tudo bem? Faz um tempinho que você não pega uma batida de açaí. Tenho fresquinha essa semana, quer que eu separe pra você?':cobMsg(e.c,cSales(e.c).filter(pend));
-waLink(w,dg,msg);a.appendChild(w);r.appendChild(a)}
+waLink(w,dg,msg);if(rankM!=='gone'){var pl3=cSales(e.c).filter(pend);if(pl3.length){if(cobInfo(pl3).n)w.textContent='Cobrar de novo';w.addEventListener('click',function(){cobMark(pl3,false)})}}a.appendChild(w);r.appendChild(a)}
 if(rankM==='loy'&&e.ly.av>0){var a2=el('div','acts');if(dg){var w2=el('a','btn small','🎁 Avisar no WhatsApp');waLink(w2,dg,giftMsg(e.c));a2.appendChild(w2)}else a2.appendChild(el('span','sub','Sem WhatsApp cadastrado'));r.appendChild(a2)}
 box.appendChild(r)})}
 function giftMsg(c){var nm=(c.name||'').trim().split(' ')[0];return 'Olá'+(nm?', '+nm:'')+'! 💜\n\nPassando para agradecer de coração pela confiança em comprar comigo. Cada pedido seu faz muita diferença e me motiva a caprichar ainda mais em cada batida!\n\n🎉 E tenho uma ótima notícia: você completou '+LOY+' compras no nosso cartão fidelidade e ganhou 1 garrafa grátis! Hoje mesmo levo a sua de presente.\n\nParabéns e obrigado por fazer parte disso! 🍇'}
