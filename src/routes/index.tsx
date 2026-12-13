@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import type { Session } from "@supabase/supabase-js";
+import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { makeBatidaDb } from "@/lib/batidaDb";
 
@@ -51,6 +51,88 @@ function msgOf(e: unknown): string {
   if (/current password/i.test(m)) return "Senha atual incorreta.";
   if (/weak|pwned|leaked/i.test(m)) return "Essa senha é muito fácil. Escolha outra.";
   return m || "Não foi possível continuar. Tente de novo.";
+}
+
+const VAPID_PUBLIC = "BEnuPdc9ocfdS5ZZAELBeUIknjZRwxKdO9_qB945thFLkus4icf-z3oFaElwRTcxNxluBvHUTBzR2jvi2yvxrT8";
+
+function keyBytes(k: string): Uint8Array {
+  const s = k.replace(/-/g, "+").replace(/_/g, "/");
+  const r = atob(s + "=".repeat((4 - (s.length % 4)) % 4));
+  return Uint8Array.from(r, (c) => c.charCodeAt(0));
+}
+
+function makePush(sb: SupabaseClient) {
+  const supported = () =>
+    typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const reg = async () => {
+    if (!supported()) throw new Error("Este celular não aceita avisos por aqui.");
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("O app ainda está carregando. Tente de novo.")), 10000)),
+    ]);
+  };
+  return {
+    supported,
+    permission: () => (supported() ? Notification.permission : "unsupported"),
+    // Este aparelho está recebendo o aviso? Devolve {endpoint, hour} ou null.
+    status: async () => {
+      if (!supported()) return null;
+      const s = await (await reg()).pushManager.getSubscription();
+      if (!s) return null;
+      const { data, error } = await sb.from("push_subs").select("hour").eq("endpoint", s.endpoint).maybeSingle();
+      if (error) throw new Error(msgOf(error));
+      return data ? { endpoint: s.endpoint, hour: Number(data.hour) } : null;
+    },
+    // Ativa (ou muda o horário). O pedido de permissão vem primeiro, ainda dentro do toque no botão.
+    enable: async (hour: number) => {
+      const perm = supported() ? Notification.requestPermission() : Promise.resolve("denied" as NotificationPermission);
+      if ((await perm) !== "granted") throw new Error("blocked");
+      const pm = (await reg()).pushManager;
+      const key = keyBytes(VAPID_PUBLIC);
+      let s = await pm.getSubscription();
+      const cur = s?.options?.applicationServerKey;
+      if (s && cur && new Uint8Array(cur).join() !== key.join()) {
+        await s.unsubscribe().catch(() => {});
+        s = null;
+      }
+      if (!s) s = await pm.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      const j = s.toJSON() as { endpoint: string; keys?: { p256dh?: string; auth?: string } };
+      if (!j.keys?.p256dh || !j.keys?.auth) throw new Error("O celular não devolveu as chaves do aviso. Tente de novo.");
+      const { error } = await sb
+        .from("push_subs")
+        .upsert(
+          { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, hour, updated_at: new Date().toISOString() },
+          { onConflict: "endpoint" },
+        );
+      if (error) throw new Error(msgOf(error));
+      return { endpoint: j.endpoint, hour };
+    },
+    disable: async () => {
+      const s = await (await reg()).pushManager.getSubscription();
+      if (!s) return;
+      const { error } = await sb.from("push_subs").delete().eq("endpoint", s.endpoint);
+      if (error) throw new Error(msgOf(error));
+      await s.unsubscribe().catch(() => {});
+    },
+    // Manda um aviso de teste só para este aparelho.
+    test: async () => {
+      const s = await (await reg()).pushManager.getSubscription();
+      if (!s) throw new Error("Ative o aviso primeiro.");
+      const { data, error } = await sb.functions.invoke("cobranca-aviso", { body: { endpoint: s.endpoint, test: true } });
+      if (error) {
+        let m = "";
+        try {
+          m = (await (error as { context?: Response }).context?.json())?.error ?? "";
+        } catch {
+          /* sem detalhe */
+        }
+        throw new Error(m || msgOf(error));
+      }
+      const d = data as { ok?: boolean; status?: number; error?: string };
+      if (!d?.ok) throw new Error(d?.error || `O serviço de avisos recusou (código ${d?.status ?? "?"}).`);
+      return d;
+    },
+  };
 }
 
 function Index() {
@@ -104,6 +186,9 @@ function Index() {
         return supabase.storage.from("sabores").getPublicUrl(path).data.publicUrl;
       },
     };
+    // Aviso diário de cobranças: notificação no celular mesmo com o app fechado.
+    // A chave abaixo é pública (a privada fica só no cofre do Supabase).
+    (window as unknown as { batidaPush: unknown }).batidaPush = makePush(supabase as unknown as SupabaseClient);
     w.batidaAuth = {
       user,
       changePassword: async (p: string, old: string) => {

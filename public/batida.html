@@ -194,7 +194,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="card" id="cob" hidden><h2 id="cobh">Cobranças de hoje</h2><button class="btn small" id="cobq" type="button" hidden style="width:100%;margin:2px 0 6px">📲 Cobrar todos</button><div id="cobl"></div></div>
 <div id="cqp" class="cqp" hidden role="dialog" aria-label="Cobrar todos"><div class="cqh"><b id="cqt">Cobrança</b><button id="cqx" class="btn ghost small" type="button">Parar</button></div><div id="cqn" class="meta"></div><div class="acts" style="margin-top:10px"><a id="cqgo" class="btn small" target="_blank" rel="noopener">Abrir WhatsApp</a><button id="cqskip" class="btn ghost small" type="button">Pular</button></div></div>
 <div class="card" id="cobn" hidden><h2>Próximas cobranças</h2><div id="cobnl"></div></div>
-<div class="card" id="notif" hidden><b>🔔 Lembretes de cobrança</b><p class="sub" id="notift" style="margin:6px 0 10px">Receba um aviso no celular quando tiver cobrança no dia (ao abrir o app).</p><button class="btn small" id="notifb" type="button">Ativar avisos</button></div>
+<div class="card" id="notif" hidden><b>🔔 Aviso diário de cobrança</b><p class="sub" id="notift" style="margin:6px 0 10px">Todo dia, no horário que você escolher, o celular avisa quantas cobranças tem para fazer, mesmo com o app fechado. Tocando no aviso, o app abre direto no "Cobrar todos".</p><div class="row" id="notifr"><select id="notifh" aria-label="Horário do aviso"></select><button class="btn small" id="notifb" type="button" style="flex:none">Ativar aviso</button></div><p class="sub" id="notifs" aria-live="polite" style="margin:8px 0 0"></p><button class="btn ghost small" id="notifx" type="button" style="margin-top:8px">Agora não</button></div>
 <div class="card">
 <h2>Nova venda</h2>
 <label for="cn">Nome do cliente</label><input id="cn" autocomplete="off" list="cl" placeholder="Nome"><datalist id="cl"></datalist>
@@ -274,6 +274,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div id="bkrun" class="calcnote" hidden style="margin-top:12px"></div></div>
 <div class="card" id="acctc"><h2>Conta</h2><p class="sub" id="acctu" style="margin:0 0 10px"></p>
 <button class="btn ghost" id="acth" type="button" style="width:100%">Usar tema escuro</button>
+<h2 style="margin-top:18px">🔔 Aviso diário de cobrança</h2><p class="sub" id="pusht" style="margin:0 0 8px"></p>
+<div id="pushw"><label for="pushh">Horário do aviso</label><select id="pushh"></select>
+<div class="row" style="margin-top:10px"><button class="btn" id="pushon" type="button">Ativar aviso</button><button class="btn ghost" id="pushtest" type="button" hidden>Testar</button></div>
+<button class="btn ghost" id="pushoff" type="button" style="width:100%;margin-top:8px" hidden>Desativar neste celular</button></div>
+<p class="sub" id="pushs" aria-live="polite" style="margin:8px 0 0"></p>
 <h2 style="margin-top:18px">Trocar senha</h2>
 <label for="acp0">Senha atual</label><input id="acp0" type="password" autocomplete="current-password">
 <label for="acp1">Nova senha (mínimo 4 caracteres)</label><input id="acp1" type="password" autocomplete="new-password">
@@ -637,12 +642,38 @@ orders.forEach(function(o){if(o.status!=='done'&&o.method==='fiado'&&!o.paid&&o.
 items.sort(function(a,b){return a.d-b.d});$('#cobn').hidden=!items.length;
 items.forEach(function(it){var r=el('div','res');var dd2=sod(it.d)===today+864e5?'amanhã':fd(it.d);r.appendChild(el('span','',it.n+' · '+dd2));r.appendChild(el('b','',brl(it.v)));box.appendChild(r)})}
 function notifState(){try{return ('Notification' in window)?Notification.permission:'unsupported'}catch(e){return 'unsupported'}}
-function notifyDue(n,v){var st=notifState();var nb=$('#notif');if(nb)nb.hidden=st==='granted'||st==='unsupported'||st==='denied';
-if(!n||st!=='granted')return;var key='batida-notif-'+iso(Date.now());try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
+function notifyDue(n,v){var st=notifState();renderPush();
+if(!n||st!=='granted'||pushLS())return;var key='batida-notif-'+iso(Date.now());try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
 var body='Hoje tem '+n+(n===1?' cobrança':' cobranças')+' para fazer ('+brl(v)+'). Abra o app e toque em Cobrar no WhatsApp.';
 var opt={body:body,icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',tag:'cobrancas'};
 try{if(navigator.serviceWorker){navigator.serviceWorker.ready.then(function(r){r.showNotification('Jhevi Sweet',opt)}).catch(function(){try{new Notification('Batida de Açaí',opt)}catch(e){}})}else{new Notification('Batida de Açaí',opt)}}catch(e){}}
-$('#notifb').onclick=function(){try{Notification.requestPermission().then(function(p){if(p==='granted'){$('#notif').hidden=true;renderCob()}else{$('#notift').textContent='Os avisos foram bloqueados. Para ativar, libere as notificações do site nas configurações do navegador.'}})}catch(e){$('#notift').textContent='Este celular não permite avisos por aqui.'}};
+// Aviso diário de cobrança (notificação no celular, mesmo com o app fechado, no horário escolhido).
+// Quem envia é o Supabase (função cobranca-aviso + agendamento); aqui só ativa, muda o horário, testa e desativa.
+function bp(){try{return window.parent.batidaPush||null}catch(e){return null}}
+function pushLS(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('batida-push')||'null');if(v)localStorage.setItem('batida-push',JSON.stringify(v));else localStorage.removeItem('batida-push')}catch(e){return null}}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function isApp(){try{return window.parent.matchMedia('(display-mode: standalone)').matches||window.parent.navigator.standalone===true}catch(e){return false}}
+function pushOk(){var p=bp();return !!(p&&p.supported())}
+function pushWhy(){if(pushOk())return '';if(isIOS()&&!isApp())return 'No iPhone, o aviso só funciona com o app instalado: no Safari, toque em Compartilhar → "Adicionar à Tela de Início" e abra o app pelo ícone. Depois ative aqui.';return 'Este navegador não aceita avisos. No Android, use o Chrome; no iPhone, o app instalado na Tela de Início.'}
+function hh(h){return (h<10?'0':'')+h+'h'}
+function hourOpts(sel,h){if(!sel)return;if(!sel.__w){sel.__w=1;sel.addEventListener('change',function(){sel.__t=1})}var cur=sel.__t&&sel.value?+sel.value:h;sel.textContent='';for(var i=6;i<=22;i++){var o=document.createElement('option');o.value=String(i);o.textContent=(i<10?'0':'')+i+':00';if(i===cur)o.selected=true;sel.appendChild(o)}}
+function pushErr(e){var m=String(e&&e.message||e||'');if(m==='blocked')return 'Os avisos estão bloqueados para este app. Libere as notificações nas configurações do celular (Notificações → Jhevi Sweet / Chrome) e tente de novo.';return m||'Não deu certo. Tente de novo.'}
+function renderPush(){var P0=pushLS(),why=pushWhy(),st=notifState(),hid=false;try{hid=!!localStorage.getItem('batida-push-hide')}catch(e){}
+var nb=$('#notif');if(nb){nb.hidden=!!P0||hid||(!pushOk()&&!(isIOS()&&!isApp()));hourOpts($('#notifh'),10);
+$('#notifr').hidden=!pushOk();var nt=$('#notift');if(nt.__d==null)nt.__d=nt.textContent;nt.textContent=why||(st==='denied'?'Os avisos estão bloqueados para este app. Libere as notificações nas configurações do celular e toque em Ativar aviso.':nt.__d)}
+var t=$('#pusht');if(!t)return;hourOpts($('#pushh'),P0?P0.hour:10);
+if(why){t.textContent=why;$('#pushw').hidden=true;return}$('#pushw').hidden=false;
+t.textContent=P0?'✓ Ativo neste celular: todo dia às '+hh(P0.hour)+', se tiver cobrança vencendo, chega o aviso com quantas são e o total. Tocando nele, o app abre no "Cobrar todos".':'Todo dia, no horário escolhido, o celular avisa quantas cobranças tem para fazer, mesmo com o app fechado. Só chega aviso nos dias que tiver cobrança.';
+$('#pushon').textContent=P0?'Salvar horário':'Ativar aviso';$('#pushtest').hidden=!P0;$('#pushoff').hidden=!P0}
+function pushOn(sel,msg,btn){var p=bp();if(!p)return;var h=+(sel.value||10),old=btn.textContent;btn.disabled=true;btn.textContent='Ativando…';msg.textContent='';
+p.enable(h).then(function(r){pushLS({endpoint:r.endpoint,hour:r.hour});['#notifh','#pushh'].forEach(function(id){var x=$(id);if(x)x.__t=0});msg.textContent='✓ Pronto! O aviso vai chegar todo dia às '+hh(r.hour)+' quando tiver cobrança. '+(msg.id==='pushs'?'Toque em Testar para ver como chega.':'Para ver como chega, toque em Testar em Mais → Conta.');renderPush()}).catch(function(e){msg.textContent=pushErr(e);renderPush()}).then(function(){btn.disabled=false;if(btn.textContent==='Ativando…')btn.textContent=old})}
+$('#notifb').onclick=function(){pushOn($('#notifh'),$('#notifs'),this)};
+$('#notifx').onclick=function(){try{localStorage.setItem('batida-push-hide','1')}catch(e){}$('#notif').hidden=true};
+$('#pushon').onclick=function(){pushOn($('#pushh'),$('#pushs'),this)};
+$('#pushtest').onclick=function(){var p=bp(),b=this,m=$('#pushs');if(!p)return;b.disabled=true;m.textContent='Enviando o teste…';p.test().then(function(){m.textContent='✓ Teste enviado. O aviso deve aparecer em alguns segundos (pode aparecer só na barra de notificações).'}).catch(function(e){m.textContent=pushErr(e);if(/cadastrado|Ative|não aceita mais/.test(String(e&&e.message))){pushLS(null);renderPush()}}).then(function(){b.disabled=false})};
+$('#pushoff').onclick=function(){var p=bp(),b=this,m=$('#pushs');if(!p)return;b.disabled=true;p.disable().then(function(){pushLS(null);m.textContent='Aviso desativado neste celular.';renderPush()}).catch(function(e){m.textContent=pushErr(e)}).then(function(){b.disabled=false})};
+// confere no início se este celular continua cadastrado (o celular pode ter cancelado a assinatura)
+setTimeout(function(){var p=bp();if(!p||!p.supported())return renderPush();p.status().then(function(r){pushLS(r?{endpoint:r.endpoint,hour:r.hour}:null);renderPush()}).catch(function(){renderPush()})},1500);
 // "Cobrar todos": abre o WhatsApp de um cliente por vez; quando você volta para o app, já mostra o próximo.
 var CQ=null;
 function cqStart(){var L=(window.__cobQ||[]).slice();if(!L.length)return;CQ={list:L,i:0,opened:false};cqShow()}
