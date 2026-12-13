@@ -614,10 +614,10 @@ a.addEventListener('click',function(){if(a.__px&&a.__px.isConnected)return;var b
 b.style.cssText='background:#2bb673;border-color:#2bb673;color:#fff';a.__px=b;setTimeout(function(){a.insertAdjacentElement('afterend',b)},300)});return a}
 function waMsg(c){var nm=first(c),all=cSales(c),pl=all.filter(pend);
 if(pl.length){var fis=pl.filter(function(x){return x.method==='fiado'&&x.due}),dd=fis.length?Math.max.apply(null,fis.map(function(x){return x.due})):0;
-var ly=loyalty(c);return thanksMsg(nm,pl.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt,free:num(x.free)}}),{method:pl.every(function(x){return x.method==='cartao'})?'cartao':dd?'fiado':'pix',due:dd,loy:loyLine(ly.st,ly.av)})}
+var ly=loyalty(c);return thanksMsg(nm,pl.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt,free:num(x.free),gift:!!x.gift}}),{method:pl.every(function(x){return x.method==='cartao'})?'cartao':dd?'fiado':'pix',due:dd,loy:loyLine(ly.st,ly.av)})}
 var last=all.reduce(function(m,x){return Math.max(m,sod(x.createdAt||0))},0),L=all.filter(function(x){return sod(x.createdAt||0)===last});
 if(!L.length)return 'Olá'+(nm?', '+nm:'')+'! Tudo bem?\n\nObrigado pela preferência!\nJeimes - Jhevi Sweet';
-var ly2=loyalty(c);return thanksMsg(nm,L.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt,free:num(x.free)}}),{paid:true,loy:loyLine(ly2.st,ly2.av)})}
+var ly2=loyalty(c);return thanksMsg(nm,L.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt,free:num(x.free),gift:!!x.gift}}),{paid:true,loy:loyLine(ly2.st,ly2.av)})}
 // Cobrança: guarda em cada venda/pedido quantas vezes já foi cobrado (cobN) e quando (cobAt).
 function cobInfo(list){var n=0,at=0;list.forEach(function(x){var k=num(x.cobN);if(k>n)n=k;if(k&&num(x.cobAt)>at)at=num(x.cobAt)});return {n:n,at:at}}
 function cobLabel(list){var ci=cobInfo(list);return !ci.n?'':ci.n===1?' · 1ª cobrança enviada em '+fd(ci.at):' · já cobrado '+ci.n+' vezes (última '+fd(ci.at)+')'}
@@ -794,12 +794,12 @@ document.querySelectorAll('#dseg button').forEach(function(b){b.onclick=function
 showTotal();
 $('#cn').onchange=function(){var k=this.value.trim().toLowerCase();var c=clients.filter(function(x){return (x.name||'').trim().toLowerCase()===k})[0];if(c&&c.phone&&!$('#cp').value)$('#cp').value=c.phone};
 var LOY=10;
-function loyalty(c){if(!c)return {st:0,av:0,pr:0};var st=0,used=0;cSales(c).forEach(function(s){st+=num(s.qty)-num(s.free);used+=num(s.free)});
+function loyalty(c){if(!c)return {st:0,av:0,pr:0};var st=0,used=0;cSales(c).forEach(function(s){st+=num(s.qty)-num(s.free);if(!s.gift)used+=num(s.free)});
 archives.forEach(function(a){(a.rows||[]).forEach(function(x){if(x.c===c.id)st+=num(x.q)})});var earned=Math.floor(st/LOY);return {st:st,av:Math.max(0,earned-used),pr:st%LOY}}
 function loyLine(st,av){if(av>0)return '\n\nCartão fidelidade: você completou '+LOY+' garrafas e tem '+av+(av===1?' garrafa grátis':' garrafas grátis')+' para usar na próxima compra!';var pr=st%LOY;return '\n\nCartão fidelidade: '+pr+' de '+LOY+'. Faltam '+(LOY-pr)+' para ganhar 1 garrafa grátis!'}
 function findClient(name){var k=(name||'').trim().toLowerCase();return k?clients.filter(function(c){return (c.name||'').trim().toLowerCase()===k})[0]||known[k]:null}
 function itemLines(items){var L=items.slice().sort(function(a,b){return (a.d||0)-(b.d||0)}),days={};L.forEach(function(x){days[sod(x.d||Date.now())]=1});var multi=Object.keys(days).length>1;
-return (multi?'\n\nResumo das compras:':'\n\nResumo do pedido:')+L.map(function(x){return '\n- '+x.q+' '+x.n+(x.d?' - '+fd(x.d):'')+(x.free?' ('+(x.free===x.q?'grátis':x.free+' grátis')+', cartão fidelidade)':'')}).join('')}
+return (multi?'\n\nResumo das compras:':'\n\nResumo do pedido:')+L.map(function(x){return '\n- '+x.q+' '+x.n+(x.d?' - '+fd(x.d):'')+(x.free?' ('+(x.free===x.q?'grátis':x.free+' grátis')+(x.gift?', brinde)':', cartão fidelidade)'):'')}).join('')}
 function thanksMsg(nm,items,o){o=o||{};items=items.slice().sort(function(a,b){return (a.d||0)-(b.d||0)});var fa=[];items.forEach(function(x){var n=String(x.n).toLowerCase();if(fa.indexOf(n)<0)fa.push(n)});var fj=fa.length>1?fa.slice(0,-1).join(', ')+' e '+fa[fa.length-1]:(fa[0]||'açaí');
 var t='Olá'+(nm?', '+nm:'')+'! Muito obrigado pela preferência! '+(fa.length>1?'Suas batidas de '+fj+' são feitas':'Sua batida de '+fj+' é feita')+' com muito carinho.';
 t+=itemLines(items);var due=Math.round(items.reduce(function(a,x){return a+x.v},0)*100)/100;
