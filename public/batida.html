@@ -416,7 +416,7 @@ var num=function(v){var n=parseFloat(String(v).replace(',','.'));return isFinite
 var brl=function(n){return (isFinite(n)?n:0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 var LS='batida-app-v1';
 var P={yield:10,ing:[{n:'Açaí',v:0},{n:'Maracujá',v:0},{n:'Leite ou outros',v:0}],bottle:0,label:0,other:0,margin:50,fee:0,pix:15,card:20};
-var clients=[],sales=[],orders=[],archives=[],expenses=[],col=null,gotRemote=false,migrated=false,q='',timer=null,openId=null;
+var clients=[],sales=[],orders=[],archives=[],expenses=[],col=null,gotRemote=false,lastRd='',migrated=false,q='',timer=null,openId=null;
 try{var d=JSON.parse(localStorage.getItem(LS)||'null');if(d){clients=d.clients||[];sales=d.sales||[];orders=d.orders||[];archives=d.archives||[];expenses=d.expenses||[];Object.assign(P,d.P||{})}}catch(e){}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({clients:col?[]:clients,sales:col?[]:sales,orders:col?[]:orders,archives:col?[]:archives,expenses:col?[]:expenses,P:P}))}catch(e){}}
 var pPend=false;
@@ -1534,8 +1534,11 @@ var remote=s.docs.filter(function(x){return x.id!=='pricing'});
 if(!migrated){migrated=true;if(!remote.length&&local.length){var map={};Promise.all(local.map(function(c){var o=Object.assign({},c);delete o.id;return col.add(o).then(function(ref){map[c.id]=ref.id})})).then(function(){localSales.forEach(function(s2){var o=Object.assign({},s2);delete o.id;o.clientId=map[s2.clientId]||s2.clientId;col.add(o).catch(function(){})})}).catch(function(){});lsSave()}}
 var all=remote.map(function(x){return Object.assign({id:x.id},JSON.parse(JSON.stringify(x.data())))});clients=all.filter(function(r){return r.type!=='sale'&&r.type!=='order'&&r.type!=='archive'&&r.type!=='expense'});expenses=all.filter(function(r){return r.type==='expense'});archives=all.filter(function(r){return r.type==='archive'});sales=all.filter(function(r){return r.type==='sale'});orders=all.filter(function(r){return r.type==='order'});
 var p=s.docs.find(function(x){return x.id==='pricing'});
-if(!gotRemote){gotRemote=true;if(p){Object.assign(P,JSON.parse(JSON.stringify(p.data())))}if(migrateP())saveP();ensureFl();fillPricing();renderFl()}
-else if(p&&!pPend){var rd=JSON.parse(JSON.stringify(p.data()));if(stableJ(Object.assign({},P,rd))!==stableJ(P)){var ae=document.activeElement,edit=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&(F[ae.id]!==undefined||($('#ings')&&$('#ings').contains(ae)));Object.assign(P,rd);ensureFl();if(!edit)fillPricing();renderFl();lsSave()}}
+if(!gotRemote){gotRemote=true;if(p){Object.assign(P,JSON.parse(JSON.stringify(p.data())));lastRd=stableJ(p.data())}if(migrateP())saveP();ensureFl();fillPricing();renderFl()}
+else if(p&&!pPend){var rd=JSON.parse(JSON.stringify(p.data())),rj=stableJ(rd);
+// Só aplica a tabela de preços/estoque do servidor quando ELA mudou. Antes, qualquer outra gravação (ex.: marcar pedido
+// "Pronto") reaplicava a cópia antiga e desfazia, na memória, o que tinha acabado de sair do freezer e entrar na mochila.
+if(rj!==lastRd){lastRd=rj;if(stableJ(Object.assign({},P,rd))!==stableJ(P)){var ae=document.activeElement,edit=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&(F[ae.id]!==undefined||($('#ings')&&$('#ings').contains(ae)));Object.assign(P,rd);ensureFl();if(!edit)fillPricing();renderFl();lsSave()}}}
 renderClients();renderOrders();renderExp();fillMonths();renderExtra();if(gotRemote)runArchive()},function(){});
 })}).catch(function(){})}
 })();
