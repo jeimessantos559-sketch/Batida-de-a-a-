@@ -1490,19 +1490,23 @@ if($('#invgo'))$('#invgo').onclick=function(){if(window.__go)window.__go('precos
 var closeOff=0;
 function closeText(){var day=dayAdd(sod(Date.now()),closeOff),next=dayAdd(day,1),isT=closeOff===0;var L=[];var dn=new Date(day).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
 L.push('Fechamento de '+dn);
-var sd=sales.filter(function(x){return sod(x.createdAt||0)===day}),q=0,v=0,bf={};sd.forEach(function(x){q+=num(x.qty);v+=val(x);var n=flName(flOf(x));bf[n]=(bf[n]||0)+num(x.qty)});
-archives.forEach(function(a){(a.rows||[]).forEach(function(r){if(sod(r.d)===day){q+=num(r.q);v+=num(r.v);var n=flName(r.fl||flOf({}));bf[n]=(bf[n]||0)+num(r.q)}})});
-L.push('');L.push('Vendido: '+brl(v)+' ('+plural(q,'garrafa','garrafas')+')');Object.keys(bf).forEach(function(k){L.push('- '+bf[k]+' '+k)});
-var rp=0,rc=0;sales.forEach(function(x){if(!x.paid)return;var pd=sod(x.paidAt||x.createdAt||0);if(pd!==day)return;var m=x.paidMethod||x.method;if(m==='gratis')return;if(m==='cartao')rc+=val(x);else rp+=val(x)});
-L.push('');L.push('Recebido: '+brl(rp+rc)+' (Pix '+brl(rp)+' · cartão '+brl(rc)+')');
-var op=sd.filter(pend).reduce(function(t,x){return t+val(x)},0);if(op)L.push('Vendido e ainda não pago: '+brl(op));
+var sd=sales.filter(function(x){return sod(x.createdAt||0)===day}),q=0,v=0,bf={},bn={};
+// quem comprou cada sabor (nome + quantidade se for mais de 1; "grátis" para brinde/cartão fidelidade)
+var addNm=function(k,nm,qq,free){var o=bn[k]=bn[k]||{};var key=nm+(free?' (grátis)':'');o[key]=(o[key]||0)+qq};
+var nmList=function(k){var o=bn[k]||{};return Object.keys(o).map(function(n){return o[n]>1?o[n]+'× '+n:n}).join(', ')};
+sd.forEach(function(x){q+=num(x.qty);v+=val(x);var n=flName(flOf(x)).trim();bf[n]=(bf[n]||0)+num(x.qty);addNm(n,(cName(x.clientId)||'Cliente').trim(),num(x.qty),num(x.free)>0)});
+archives.forEach(function(a){(a.rows||[]).forEach(function(r){if(sod(r.d)===day){q+=num(r.q);v+=num(r.v);var n=flName(r.fl||flOf({})).trim();bf[n]=(bf[n]||0)+num(r.q);addNm(n,(r.n||'Cliente').trim(),num(r.q),false)}})});
+L.push('');L.push('Vendido: '+brl(v)+' ('+plural(q,'garrafa','garrafas')+')');Object.keys(bf).forEach(function(k){L.push('- '+bf[k]+' '+k+(nmList(k)?': '+nmList(k):''))});
+var rp=0,rc=0,rw={};sales.forEach(function(x){if(!x.paid)return;var pd=sod(x.paidAt||x.createdAt||0);if(pd!==day)return;var m=x.paidMethod||x.method;if(m==='gratis')return;if(m==='cartao')rc+=val(x);else rp+=val(x);var nm=(cName(x.clientId)||'Cliente').trim(),r=rw[nm]=rw[nm]||{v:0,m:{}};r.v+=val(x);r.m[m==='cartao'?'cartão':'Pix']=1});
+L.push('');L.push('Recebido: '+brl(rp+rc)+' (Pix '+brl(rp)+' · cartão '+brl(rc)+')');Object.keys(rw).forEach(function(n){L.push('- '+n+' '+brl(rw[n].v)+' ('+Object.keys(rw[n].m).join(' e ')+')')});
+var op=0,ow={};sd.filter(pend).forEach(function(x){op+=val(x);var nm=(cName(x.clientId)||'Cliente').trim();ow[nm]=(ow[nm]||0)+val(x)});if(op){L.push('Vendido e ainda não pago: '+brl(op));Object.keys(ow).forEach(function(n){L.push('- '+n+' '+brl(ow[n]))})}
 L.push('A receber no total: '+brl(sales.filter(pend).reduce(function(t,x){return t+val(x)},0)));
 if(isT){var mk=madeTot(madeDay()),pr=prodToday(),so=soldToday();if(mk||pr)L.push('');if(mk)L.push('Feitas hoje: '+plural(mk,'garrafa','garrafas'));if(pr){L.push('Na mochila: levei '+pr+' · vendidas '+so);var sob=freeToday();if(sob>0)L.push('Sobraram '+plural(sob,'garrafa livre','garrafas livres')+(dueToday()?' ('+dueToday()+' separadas para pedidos)':''))}L.push('Em casa: '+plural(frz(),'garrafa','garrafas'))}
 var gx=expenses.filter(function(e){return sod(e.date||e.createdAt||0)===day}).reduce(function(t,e){return t+num(e.v)},0);if(gx)L.push('Gastos do dia: '+brl(gx));
-var de=orders.filter(function(o){return o.status==='done'&&sod(o.deliveredAt||0)===day}).reduce(function(t,o){return t+num(o.qty)},0);if(de)L.push('Pedidos entregues: '+plural(de,'garrafa','garrafas'));
-var nx={},nq=0;orders.forEach(function(o){if(o.status==='done')return;if(sod(o.delivery||0)!==next)return;nq+=num(o.qty);var n=flName(flOf(o));nx[n]=(nx[n]||0)+num(o.qty)});
+var dl=orders.filter(function(o){return o.status==='done'&&sod(o.deliveredAt||0)===day}),de=dl.reduce(function(t,o){return t+num(o.qty)},0),dn2=[];dl.forEach(function(o){var n=(o.name||'Cliente').trim();if(dn2.indexOf(n)<0)dn2.push(n)});if(de)L.push('Pedidos entregues: '+plural(de,'garrafa','garrafas')+' ('+dn2.join(', ')+')');
+var nx={},nq=0,nxn={};orders.forEach(function(o){if(o.status==='done')return;if(sod(o.delivery||0)!==next)return;nq+=num(o.qty);var n=flName(flOf(o)).trim();nx[n]=(nx[n]||0)+num(o.qty);var on=(o.name||'Cliente').trim(),oo=nxn[n]=nxn[n]||{};oo[on]=(oo[on]||0)+num(o.qty)});
 var cb=sales.filter(function(x){return pend(x)&&x.method==='fiado'&&x.due&&sod(x.due)===next}),cbv={};cb.forEach(function(x){var c=clients.filter(function(y){return y.id===x.clientId})[0];var n=c?c.name:'Cliente';cbv[n]=(cbv[n]||0)+val(x)});
-L.push('');L.push((isT?'Amanhã':'No dia seguinte')+' ('+fd(next)+'):');L.push(nq?'- Pedidos: '+plural(nq,'garrafa','garrafas')+' ('+Object.keys(nx).map(function(k){return nx[k]+' '+k}).join(', ')+')':'- Nenhum pedido');
+L.push('');L.push((isT?'Amanhã':'No dia seguinte')+' ('+fd(next)+'):');if(nq){L.push('- Pedidos: '+plural(nq,'garrafa','garrafas'));Object.keys(nx).forEach(function(k){L.push('  · '+nx[k]+' '+k+': '+Object.keys(nxn[k]).map(function(n){return nxn[k][n]>1?nxn[k][n]+'× '+n:n}).join(', '))})}else L.push('- Nenhum pedido');
 L.push(Object.keys(cbv).length?'- Cobrar: '+Object.keys(cbv).map(function(k){return k+' '+brl(cbv[k])}).join(', '):'- Nenhuma cobrança');
 if(isT&&P.invSet){var lw=inv().filter(function(x){return num(x.q)<=num(x.min)});if(lw.length)L.push('- Comprar: '+lw.map(function(x){return x.n+' (tem '+invFmt(num(x.q),x.u)+')'}).join(', '))}
 return L.join('\n')}
