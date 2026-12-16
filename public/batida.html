@@ -174,7 +174,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="card" aria-live="polite"><h2>Caixa de açaí</h2>
 <div class="sum">
 <div><small>Aberta em</small><b id="bx1">-</b></div>
-<div><small>Garrafas vendidas</small><b id="bx2">0</b></div>
+<div><small id="bx2l">Garrafas vendidas</small><b id="bx2">0</b></div>
 <div><small>Açaí por garrafa</small><b id="bx3">-</b></div>
 </div>
 <p class="sub" id="bxw" style="margin:8px 0 0"></p>
@@ -1235,13 +1235,13 @@ if(!shown)box.appendChild(el('p','sub','Nenhum sabor aqui.'))}
 if($('#fzmin'))$('#fzmin').onchange=function(){var v=this.value.trim();P.stkMin=v===''?2:Math.max(0,parseInt(v,10)||0);saveNow();renderFrz()};
 var BOX_SEED=[{d:new Date(2026,10,22).getTime(),v:140},{d:new Date(2026,10,26).getTime(),v:145},{d:new Date(2026,11,2).getTime(),v:145}];
 function boxes(){var b=Array.isArray(P.boxes)&&P.boxes.length?P.boxes:BOX_SEED;return b.slice().sort(function(x,y){return x.d-y.d})}
-function boxStats(){var b=boxes(),rows=liteRows();return b.map(function(x,i){var end=i+1<b.length?b[i+1].d:Infinity,q=0,vv=0;rows.forEach(function(r){if(r.t>=x.d&&r.t<end){q+=r.q;vv+=r.v}});return {d:x.d,v:num(x.v),q:q,rev:vv,end:end,cur:i===b.length-1}})}
+function boxStats(){var b=boxes(),rows=liteRows();return b.map(function(x,i){var end=i+1<b.length?b[i+1].d:Infinity,q=0,vv=0;rows.forEach(function(r){if(r.t>=x.d&&r.t<end){q+=r.q;vv+=r.v}});var man=x.g!=null&&x.g!=='';return {d:x.d,v:num(x.v),q:man?num(x.g):q,sold:q,man:man,rev:vv,end:end,cur:i===b.length-1}})}
 function renderBox(){if(!$('#bx1'))return;var st=boxStats();if(!st.length)return;var c=st[st.length-1],old=st.slice(0,-1).filter(function(x){return x.q>0});
-$('#bx1').textContent=fd(c.d);$('#bx2').textContent=String(c.q);$('#bx3').textContent=c.q?brl(c.v/c.q):'-';
+$('#bx1').textContent=fd(c.d);$('#bx2').textContent=String(c.q);$('#bx2l').textContent=c.man?'Garrafas feitas':'Garrafas vendidas';$('#bx3').textContent=c.q?brl(c.v/c.q):'-';
 var avg=old.length?Math.round(old.reduce(function(t,x){return t+x.q},0)/old.length):0;
-$('#bxw').textContent=(c.q?'Já vendeu '+plural(c.q,'garrafa','garrafas')+' (cerca de '+brl(c.rev)+') com a caixa aberta em '+fd(c.d)+'.':'Caixa aberta em '+fd(c.d)+'. As vendas a partir desse dia contam para ela.')+(avg?' As caixas anteriores renderam em média '+avg+' garrafas'+(c.q<avg?'; faltam cerca de '+(avg-c.q)+' para chegar na média.':'; esta já passou da média.'):'');
+$('#bxw').textContent=(c.man?'Já saíram '+plural(c.q,'garrafa','garrafas')+' da caixa aberta em '+fd(c.d)+' (pela sua conta).':c.q?'Já vendeu '+plural(c.q,'garrafa','garrafas')+' (cerca de '+brl(c.rev)+') com a caixa aberta em '+fd(c.d)+'.':'Caixa aberta em '+fd(c.d)+'. As vendas a partir desse dia contam para ela.')+(avg?' As caixas anteriores renderam em média '+avg+' garrafas'+(c.q<avg?'; faltam cerca de '+(avg-c.q)+' para chegar na média.':'; esta já passou da média.'):'');
 var h=$('#bxh');h.textContent='';if(old.length){var tb=document.createElement('table');tb.className='stt';var hr=document.createElement('tr');['Caixa','Período','Garrafas','Açaí/garrafa'].forEach(function(t){var th=document.createElement('th');th.scope='col';th.textContent=t;hr.appendChild(th)});var th0=document.createElement('thead');th0.appendChild(hr);tb.appendChild(th0);var bd=document.createElement('tbody');
-st.slice().reverse().forEach(function(x){var tr=document.createElement('tr');[fd(x.d)+' · '+brl(x.v),x.cur?'desde '+fd(x.d):fd(x.d)+' a '+fd(x.end-864e5),String(x.q)+(x.cur?' até agora':''),x.q?brl(x.v/x.q):'-'].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td)});bd.appendChild(tr)});tb.appendChild(bd);h.appendChild(tb)}
+st.slice().reverse().forEach(function(x){var tr=document.createElement('tr');[fd(x.d)+' · '+brl(x.v),x.cur?'desde '+fd(x.d):fd(x.d)+' a '+fd(x.end-864e5),String(x.q)+(x.man?' feitas':'')+(x.cur?' até agora':''),x.q?brl(x.v/x.q):'-'].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td)});bd.appendChild(tr)});tb.appendChild(bd);h.appendChild(tb)}
 var lastAc=expenses.filter(function(e){return e.cat==='acai'}).sort(function(a,b){return (b.date||0)-(a.date||0)})[0];$('#bxv').placeholder='R$ '+(lastAc?String(num(lastAc.v)).replace('.',','):'');
 $('#bxundo').hidden=boxes().length<2}
 $('#bxnew').onclick=function(){if(Date.now()-(window.__ct||0)<700)return;window.__ct=Date.now();var b=boxes(),t=sod(Date.now());if(b[b.length-1].d>=t){$('#bxw').textContent='Você já registrou uma caixa aberta hoje. Se foi engano, toque em "Desfazer última abertura".';return}
