@@ -626,10 +626,10 @@ if(col){col.doc(x.id).update(u).catch(function(){})}else{Object.assign(x,u);lsSa
 function cob2Msg(c,list){var nm=first(c),tot=list.reduce(function(t,s){return t+val(s)},0),ds=list.filter(function(s){return s.due}).map(function(s){return sod(s.due)}),dmin=ds.length?Math.min.apply(null,ds):0;
 return 'Olá'+(nm?', '+nm:'')+'! Aqui é o Jeimes, da Jhevi Sweet.\n\nO pagamento da sua batida de açaí'+(dmin?', combinado para '+fd(dmin)+',':'')+' ainda está em aberto: '+brl(tot)+'.\n\nConsegue acertar hoje? O Pix vai logo abaixo. Se já tiver pago, me manda o comprovante, por favor, que eu atualizo aqui.\n\nObrigado! 🙏'
 +'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(tot)}
-function cob3Msg(c,list){var nm=first(c),n=cobInfo(list).n,tot=list.reduce(function(t,s){return t+val(s)},0),ds=list.filter(function(s){return s.due}).map(function(s){return sod(s.due)}),dmin=ds.length?Math.min.apply(null,ds):0,amanha=sod(Date.now())+864e5;
-return 'Olá'+(nm?', '+nm:'')+'. Aqui é o Jeimes, da Jhevi Sweet.\n\nJá te mandei mensagem '+(n===2?'duas vezes':n+' vezes')+' sobre o pagamento da batida de açaí'+(dmin?', combinado para '+fd(dmin)+',':'')+' e ele continua em aberto: '+brl(tot)+'.'
+function cob3Msg(c,list){var nm=first(c),tot=list.reduce(function(t,s){return t+val(s)},0),ds=list.filter(function(s){return s.due}).map(function(s){return sod(s.due)}),dmin=ds.length?Math.min.apply(null,ds):0;
+return 'Oi'+(nm?', '+nm:'')+'! Tudo bem? Aqui é o Jeimes, da Jhevi Sweet. 😊\n\nPassando só para lembrar da batida de açaí que ficou em aberto'+(dmin?' (combinada para '+fd(dmin)+')':'')+': '+brl(tot)+'.'
 +itemLines(list.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt}}))
-+'\n\nPreciso que a gente acerte isso até amanhã ('+fd(amanha)+'). Se estiver difícil pagar tudo de uma vez, me fala que a gente combina um jeito.\n\nSe já tiver pago, me manda o comprovante, por favor, que eu dou baixa na hora.\n\nObrigado.'
++'\n\nQuando puder, o Pix vai logo abaixo. Se ficar mais fácil pagar aos poucos, sem problema: é só me falar que a gente combina.\n\nSe já tiver pago, me manda o comprovante que eu atualizo aqui.\n\nObrigado pela compra! 💜'
 +'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(tot)}
 // texto do botão: "Cobrar de novo (2ª)", "(3ª)"...
 function cobBtnTxt(list,def){var n=cobInfo(list).n;return n?'Cobrar de novo ('+(n+1)+'ª)':def}
