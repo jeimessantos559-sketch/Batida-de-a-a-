@@ -492,7 +492,7 @@ r.appendChild(el('span','',info));
 var b=el('button','btn small','Recebi');b.onclick=function(){markPaid(s)};r.appendChild(b);box.appendChild(r)});
 var a=el('div','acts');a.style.marginTop='10px';
 if(st.p.length>1){var ra=el('button','btn small','Recebi tudo ('+brl(st.ow)+')');ra.onclick=function(){st.p.forEach(function(s){markPaid(s)})};a.appendChild(ra)}
-var ci=cobInfo(st.p),w=waLink(el('a','btn small ghost',ci.n?'Cobrar de novo':'WhatsApp'),waNum(c),ci.n?cob2Msg(c,st.p):waMsg(c));if(st.p.length)w.addEventListener('click',function(){cobMark(st.p,false)});a.appendChild(w);
+var ci=cobInfo(st.p),w=waLink(el('a','btn small ghost',cobBtnTxt(st.p,'WhatsApp')),waNum(c),ci.n?cobMsg(c,st.p):waMsg(c));if(st.p.length)w.addEventListener('click',function(){cobMark(st.p,false)});a.appendChild(w);
 var ce=el('button','btn small ghost',editId===c.id?'Fechar correção':'Corrigir');ce.onclick=function(){editId=editId===c.id?null:c.id;renderClients()};a.appendChild(ce);
 if(ci.n){var cl2=el('div','sub','📨 '+cobLabel(st.p).replace(/^ · /,''));cl2.style.marginTop='8px';box.appendChild(cl2)}box.appendChild(a);
 if(editId===c.id){box.appendChild(editor(c,st));list.appendChild(box);return}
@@ -626,8 +626,15 @@ if(col){col.doc(x.id).update(u).catch(function(){})}else{Object.assign(x,u);lsSa
 function cob2Msg(c,list){var nm=first(c),tot=list.reduce(function(t,s){return t+val(s)},0),ds=list.filter(function(s){return s.due}).map(function(s){return sod(s.due)}),dmin=ds.length?Math.min.apply(null,ds):0;
 return 'Olá'+(nm?', '+nm:'')+'! Aqui é o Jeimes, da Jhevi Sweet.\n\nO pagamento da sua batida de açaí'+(dmin?', combinado para '+fd(dmin)+',':'')+' ainda está em aberto: '+brl(tot)+'.\n\nConsegue acertar hoje? O Pix vai logo abaixo. Se já tiver pago, me manda o comprovante, por favor, que eu atualizo aqui.\n\nObrigado! 🙏'
 +'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(tot)}
+function cob3Msg(c,list){var nm=first(c),n=cobInfo(list).n,tot=list.reduce(function(t,s){return t+val(s)},0),ds=list.filter(function(s){return s.due}).map(function(s){return sod(s.due)}),dmin=ds.length?Math.min.apply(null,ds):0,amanha=sod(Date.now())+864e5;
+return 'Olá'+(nm?', '+nm:'')+'. Aqui é o Jeimes, da Jhevi Sweet.\n\nJá te mandei mensagem '+(n===2?'duas vezes':n+' vezes')+' sobre o pagamento da batida de açaí'+(dmin?', combinado para '+fd(dmin)+',':'')+' e ele continua em aberto: '+brl(tot)+'.'
++itemLines(list.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt}}))
++'\n\nPreciso que a gente acerte isso até amanhã ('+fd(amanha)+'). Se estiver difícil pagar tudo de uma vez, me fala que a gente combina um jeito.\n\nSe já tiver pago, me manda o comprovante, por favor, que eu dou baixa na hora.\n\nObrigado.'
++'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(tot)}
+// texto do botão: "Cobrar de novo (2ª)", "(3ª)"...
+function cobBtnTxt(list,def){var n=cobInfo(list).n;return n?'Cobrar de novo ('+(n+1)+'ª)':def}
 function cobMsg(c,list){
-if(cobInfo(list).n)return cob2Msg(c,list);
+var cn=cobInfo(list).n;if(cn>=2)return cob3Msg(c,list);if(cn)return cob2Msg(c,list);
 var nm=first(c),tot=list.reduce(function(t,s){return t+val(s)},0),today=sod(Date.now());
 var dmin=Math.min.apply(null,list.map(function(s){return sod(s.due||today)}));
 if(today-dmin>=3*864e5)return 'Olá'+(nm?', '+nm:'')+'! Tudo bem? Passando de novo sobre o pagamento da batida de açaí, combinado para '+fd(dmin)+', que ainda está em aberto: '+brl(tot)+'.'+itemLines(list.map(function(x){return {n:flName(flOf(x)),q:num(x.qty),v:val(x),d:x.createdAt}}))+'\n\nConsegue acertar hoje? Se já pagou, me manda o comprovante por favor que eu dou baixa. Obrigado!'+'\n\nPix Copia e Cola (copie o código abaixo e cole no app do seu banco):\n'+pixFor(tot);
@@ -681,7 +688,7 @@ function cqShow(){var p=$('#cqp');if(!p)return;if(!CQ){p.hidden=true;return}
 var g=$('#cqgo'),sk=$('#cqskip');
 if(CQ.i>=CQ.list.length){$('#cqt').textContent='Pronto! ✓';$('#cqn').textContent='Você passou por '+plural(CQ.list.length,'cobrança','cobranças')+'. Quem pagar, é só tocar em "Recebi".';g.hidden=true;sk.hidden=true;$('#cqx').textContent='Fechar';p.hidden=false;return}
 var it=CQ.list[CQ.i];$('#cqt').textContent='Cobrança '+(CQ.i+1)+' de '+CQ.list.length;
-$('#cqn').textContent=it.name+' · '+brl(it.v)+' · '+(it.second?'2ª mensagem':'1ª mensagem')+(it.num?'':' · sem WhatsApp cadastrado');
+$('#cqn').textContent=it.name+' · '+brl(it.v)+' · '+(Math.min(it.nth||1,3)+'ª mensagem')+(it.num?'':' · sem WhatsApp cadastrado');
 g.hidden=!it.num;g.href=it.num?waUrl(it.num,it.msg):'#';sk.hidden=false;sk.textContent=it.num?'Pular':'Próximo';$('#cqx').textContent='Parar';p.hidden=false}
 $('#cobq').onclick=cqStart;
 $('#cqgo').onclick=function(){if(!CQ)return;var it=CQ.list[CQ.i];if(it&&it.mark)it.mark();CQ.opened=true;$('#cqskip').textContent='Próximo'};
@@ -700,15 +707,15 @@ var ordDue=orders.filter(function(o){return o.status!=='done'&&o.method==='fiado
 var og={},ok=[];ordDue.forEach(function(o){var k=(o.phone||'').replace(/\D/g,'').slice(-9)||(o.name||'').trim().toLowerCase();if(!og[k]){og[k]=[];ok.push(k)}og[k].push(o)});
 ok.forEach(function(k){var L=og[k].sort(function(a,b){return a.due-b.due}),o=L[0],v=L.reduce(function(t,x){return t+num(x.qty)*unitP(flOf(x),'pix')},0);totV+=v;
 var oq=L.map(function(x){return {due:x.due,total:num(x.qty)*unitP(flOf(x),'pix'),qty:x.qty,fl:flOf(x),createdAt:x.createdAt,cobN:x.cobN,cobAt:x.cobAt}});
-rows.push({due:sod(o.due),q:{name:o.name||'Cliente',num:waNum(o),v:v,second:!!cobInfo(L).n,msg:cobMsg(o,oq),mark:function(){cobMark(L,true)}},make:function(){var r=el('div','cl');r.appendChild(el('b','',o.name||'Cliente'));
+rows.push({due:sod(o.due),q:{name:o.name||'Cliente',num:waNum(o),v:v,nth:cobInfo(L).n+1,msg:cobMsg(o,oq),mark:function(){cobMark(L,true)}},make:function(){var r=el('div','cl');r.appendChild(el('b','',o.name||'Cliente'));
 r.appendChild(el('div','meta',brl(v)+' · '+(L.length>1?L.length+' pedidos ainda não entregues':'pedido ainda não entregue')+' · '+(sod(o.due)<today?'atrasado desde '+fd(o.due):'vence hoje')+cobLabel(L)));
-var a=el('div','acts'),w0=waLink(el('a','btn small',cobInfo(L).n?'Cobrar de novo':'Cobrar no WhatsApp'),waNum(o),cobMsg(o,L.map(function(x){return {due:x.due,total:num(x.qty)*unitP(flOf(x),'pix'),qty:x.qty,fl:flOf(x),createdAt:x.createdAt,cobN:x.cobN,cobAt:x.cobAt}})));w0.addEventListener('click',function(){cobMark(L,true)});a.appendChild(w0);
+var a=el('div','acts'),w0=waLink(el('a','btn small',cobBtnTxt(L,'Cobrar no WhatsApp')),waNum(o),cobMsg(o,L.map(function(x){return {due:x.due,total:num(x.qty)*unitP(flOf(x),'pix'),qty:x.qty,fl:flOf(x),createdAt:x.createdAt,cobN:x.cobN,cobAt:x.cobAt}})));w0.addEventListener('click',function(){cobMark(L,true)});a.appendChild(w0);
 var b=el('button','btn ghost small','Recebi');b.onclick=function(){L.forEach(function(x){updOrder(x,{paid:true,paidAt:Date.now(),method:'pix',due:null})})};a.appendChild(b);r.appendChild(a);return r}})});
 Object.keys(by).forEach(function(id){var c=clients.filter(function(x){return x.id===id})[0];if(!c)return;
 var l=by[id].sort(function(a,b){return a.due-b.due}),tot=l.reduce(function(t,s){return t+val(s)},0),late=sod(l[0].due)<today;totV+=tot;
-rows.push({due:sod(l[0].due),q:{name:c.name||'Cliente',num:waNum(c),v:tot,second:!!cobInfo(l).n,msg:cobMsg(c,l),mark:function(){cobMark(l,false)}},make:function(){var r=el('div','cl');r.appendChild(el('b','',c.name||'Cliente'));
+rows.push({due:sod(l[0].due),q:{name:c.name||'Cliente',num:waNum(c),v:tot,nth:cobInfo(l).n+1,msg:cobMsg(c,l),mark:function(){cobMark(l,false)}},make:function(){var r=el('div','cl');r.appendChild(el('b','',c.name||'Cliente'));
 r.appendChild(el('div','meta',brl(tot)+' · '+(late?'Atrasado desde '+fd(l[0].due):'Vence hoje')+cobLabel(l)));
-var a=el('div','acts'),w1=waLink(el('a','btn small',cobInfo(l).n?'Cobrar de novo':'Cobrar no WhatsApp'),waNum(c),cobMsg(c,l));w1.addEventListener('click',function(){cobMark(l,false)});a.appendChild(w1);
+var a=el('div','acts'),w1=waLink(el('a','btn small',cobBtnTxt(l,'Cobrar no WhatsApp')),waNum(c),cobMsg(c,l));w1.addEventListener('click',function(){cobMark(l,false)});a.appendChild(w1);
 var b=el('button','btn ghost small','Recebi');b.onclick=function(){l.forEach(function(s){markPaid(s)})};a.appendChild(b);r.appendChild(a);return r}})});
 $('#cob').hidden=!rows.length;rows.sort(function(a,b){return a.due-b.due});window.__cobQ=rows.map(function(x){return x.q});var cqb=$('#cobq');if(cqb){cqb.hidden=!rows.length;cqb.textContent='📲 Cobrar todos ('+rows.length+')'}
 if(CQAUTO&&rows.length&&sales.length){CQAUTO=false;setTimeout(function(){try{var hb=document.querySelector('.bnav button[data-v=home]');if(hb)hb.click()}catch(e){}cqStart();try{window.parent.history.replaceState(null,'',window.parent.location.pathname)}catch(e){}},300)}
@@ -1393,7 +1400,7 @@ h.appendChild(el('span','badge '+(rankM==='late'?'b-late':rankM==='loy'&&e.ly.av
 var dd=Math.round((today-sod(e.last))/DAY);r.appendChild(el('div','meta',brl(e.v)+' no total · '+plural(e.n,'compra','compras')+' · última '+(dd===0?'hoje':dd===1?'ontem':'há '+dd+' dias ('+fd(e.last)+')')+(e.owe&&rankM!=='late'?' · deve '+brl(e.owe):'')+(rankM!=='loy'?(e.ly.av?' · 🎁 '+e.ly.av+' grátis':' · fidelidade '+e.ly.pr+'/'+LOY):'')));
 var dg=waNum(e.c);if(dg&&rankM!=='top'&&rankM!=='loy'){var a=el('div','acts');var w=el('a','btn small','WhatsApp');var nm=(e.c.name||'').trim().split(' ')[0];
 var msg=rankM==='gone'?'Oi'+(nm?', '+nm:'')+'! Tudo bem? Faz um tempinho que você não pega uma batida de açaí. Tenho fresquinha essa semana, quer que eu separe pra você?':cobMsg(e.c,cSales(e.c).filter(pend));
-waLink(w,dg,msg);if(rankM!=='gone'){var pl3=cSales(e.c).filter(pend);if(pl3.length){if(cobInfo(pl3).n)w.textContent='Cobrar de novo';w.addEventListener('click',function(){cobMark(pl3,false)})}}a.appendChild(w);r.appendChild(a)}
+waLink(w,dg,msg);if(rankM!=='gone'){var pl3=cSales(e.c).filter(pend);if(pl3.length){if(cobInfo(pl3).n)w.textContent=cobBtnTxt(pl3,'Cobrar de novo');w.addEventListener('click',function(){cobMark(pl3,false)})}}a.appendChild(w);r.appendChild(a)}
 if(rankM==='loy'&&e.ly.av>0){var a2=el('div','acts');if(dg){var w2=el('a','btn small','🎁 Avisar no WhatsApp');waLink(w2,dg,giftMsg(e.c));a2.appendChild(w2)}else a2.appendChild(el('span','sub','Sem WhatsApp cadastrado'));r.appendChild(a2)}
 box.appendChild(r)})}
 function giftMsg(c){var nm=(c.name||'').trim().split(' ')[0];return 'Olá'+(nm?', '+nm:'')+'! 💜\n\nPassando para agradecer de coração pela confiança em comprar comigo. Cada pedido seu faz muita diferença e me motiva a caprichar ainda mais em cada batida!\n\n🎉 E tenho uma ótima notícia: você completou '+LOY+' compras no nosso cartão fidelidade e ganhou 1 garrafa grátis! Hoje mesmo levo a sua de presente.\n\nParabéns e obrigado por fazer parte disso! 🍇'}
